@@ -27,6 +27,11 @@ int plat_scenario_file(const char *rel, char *host, size_t n);
 /* Whether the scenario has a picture library (module, "mk.dll") of its own
    with the picture id. */
 int plat_scenario_picture(const char *module, int id);
+/* The next tune of the scenario's own music (scenario_music.c): 1, its host
+   path in host; 0: it has none.  How many there are. */
+int plat_scenario_tune(char *host, size_t n);
+int plat_scenario_tunes(void);
+extern int plat_music_any;      /* the game plays a track of its choice next: any of the scenario's will do (sound.c) */
 int plat_chdir(const char *win);
 int plat_getcwd(char *win, int n);
 void plat_win_path(const char *host, char *win, size_t n);   /* a host path as the game sees it */

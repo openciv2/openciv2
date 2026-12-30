@@ -13,6 +13,8 @@
 #include "../platform/win32_vk.h"
 #define STB_VORBIS_HEADER_ONLY
 #include "../third_party/stb_vorbis/stb_vorbis.c"
+#define MINIMP3_IMPLEMENTATION
+#include "../third_party/minimp3/minimp3.h"
 
 static SDL_Window *window;
 static SDL_Renderer *renderer;
@@ -819,8 +821,9 @@ static struct {
     int quit;
     unsigned char *file;        /* the file's bytes */
     stb_vorbis *ogg;            /* its decoder (Ogg Vorbis), else WAV samples: */
-    const unsigned char *pcm;
+    const unsigned char *pcm;   /* (or MP3 frames: mp3) */
     uint32_t pcm_left;
+    int mp3;
     int playing, ended;         /* playing: until all of it has played */
     int dev, rate, chans;
     int gain;                   /* host_music_volume's per mille, less 1000 (0: as they are) */
@@ -840,6 +843,7 @@ static void music_close(void)
     music.file = NULL;
     music.pcm = NULL;
     music.pcm_left = 0;
+    music.mp3 = 0;
     music.playing = 0;
 }
 
@@ -870,6 +874,27 @@ static void music_scale(short *s, uint32_t n)
     }
 }
 
+static mp3dec_t mp3_decoder;
+
+/* The next frame of an MP3 with sound in it: its samples in out (at least
+   MINIMP3_MAX_SAMPLES_PER_FRAME), the bytes of them; 0 at its end.  A tag
+   between the frames is passed over; a frame of another rate or number of
+   channels than the first's is left out. */
+static uint32_t mp3_frame(short *out, mp3dec_frame_info_t *info)
+{
+    while (music.pcm_left) {
+        int got = mp3dec_decode_frame(&mp3_decoder, music.pcm, (int)music.pcm_left, out, info);
+        uint32_t used = (uint32_t)info->frame_bytes;
+        if (!used || used > music.pcm_left)
+            break;
+        music.pcm += used;
+        music.pcm_left -= used;
+        if (got > 0 && (!music.playing || (info->hz == music.rate && info->channels == music.chans)))
+            return (uint32_t)got * (uint32_t)info->channels * 2;
+    }
+    return 0;
+}
+
 static int music_thread(void *arg)
 {
     static short buf[22050];
@@ -883,6 +908,9 @@ static int music_thread(void *arg)
                 int got = stb_vorbis_get_samples_short_interleaved(music.ogg, music.chans, buf,
                                                                    (int)(sizeof buf / sizeof buf[0]));
                 n = got > 0 ? (uint32_t)got * (uint32_t)music.chans * 2 : 0;
+            } else if (music.mp3) {
+                mp3dec_frame_info_t info;
+                n = mp3_frame(buf, &info);
             } else {
                 n = music.pcm_left < sizeof buf ? music.pcm_left : (uint32_t)sizeof buf;
                 memcpy(buf, music.pcm, n);      /* (little-endian, as the host) */
@@ -946,6 +974,26 @@ static int music_start(const unsigned char *file, uint32_t len)
             return 0;
         info = stb_vorbis_get_info(music.ogg);
         return info.channels >= 1 && info.channels <= 2 && music_device((int)info.sample_rate, info.channels);
+    }
+    if ((len >= 10 && !memcmp(file, "ID3", 3)) || (len >= 4 && file[0] == 0xff && (file[1] & 0xe0) == 0xe0)) {
+        static short first[MINIMP3_MAX_SAMPLES_PER_FRAME];
+        mp3dec_frame_info_t info;
+        uint32_t at = 0;
+        if (file[0] == 'I')         /* its tag (its cover's picture too) */
+            at = 10 + ((uint32_t)(file[6] & 127) << 21 | (uint32_t)(file[7] & 127) << 14 |
+                       (uint32_t)(file[8] & 127) << 7 | (file[9] & 127)) + (file[5] & 16 ? 10 : 0);
+        if (at >= len || len > 0x7fffffff)
+            return 0;
+        music.pcm = music.file + at;
+        music.pcm_left = len - at;
+        music.mp3 = 1;
+        mp3dec_init(&mp3_decoder);
+        if (!mp3_frame(first, &info))
+            return 0;
+        music.pcm = music.file + at;    /* (from the start again) */
+        music.pcm_left = len - at;
+        mp3dec_init(&mp3_decoder);
+        return music_device(info.hz, info.channels);
     }
     if (len >= 12 && !memcmp(file, "RIFF", 4) && !memcmp(file + 8, "WAVE", 4)) {
         uint32_t at = 12, rate = 0, chans = 0, bits = 0;

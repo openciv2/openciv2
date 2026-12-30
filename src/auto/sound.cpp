@@ -1,5 +1,6 @@
 /* The game, sound, music and video: functions translated from the original
  * (tools/gen_c.py, now edited directly), in address order. */
+#include "../platform/plat_files.h"
 #include "auto_common.h"
 
 /* 00419c8b auto */
@@ -157,7 +158,9 @@ void __cdecl snd_cd_play_random_track(void)
     cd_music.available = 0;
     cd_music.current_track = track;
     cd_music.keep_playing = 1;
+    plat_music_any = 1;  /* (port) a scenario's own tune, where it has any (src/platform/scenario_music.c) */
     snd_cd_play_track(track);
+    plat_music_any = 0;
   }
   return;
 }

@@ -20,6 +20,7 @@ is not included: it is set up from the player's own copy.
  12. Noto Serif TC, Noto Sans TC, Noto Serif, Noto Sans  SIL Open Font License 1.1 (Chinese, Greek text)
  13. stb_truetype 1.26        MIT licence (or public domain)
  14. libwebp 1.5.0 (decoder)  BSD licence (3 clauses) and Google's patent grant
+ 17. minimp3                 public domain (CC0 1.0)
 
 and, with the programs, the HD graphics' art (data/native/hd, made by
 tools/build_hd_pack.py from its pinned commit; docs/HD-GRAPHICS.md):
@@ -621,3 +622,13 @@ LICENSE-media, as LICENSE beside them).  Their README.md, copied beside them
 (data/native/portraits/README.md; on the browser version's site
 hd/README-portraits.md), credits each one's work, artist, date, source page
 and licence, and the prompts of the generated ones.
+
+
+17. minimp3  https://github.com/lieff/minimp3  (src/third_party/minimp3)
+------------------------------------------------------------------------
+
+The MP3 decoder of a scenario's own music (src/host/host_sdl.c).  To the
+extent possible under law, its author has waived all copyright and related
+or neighboring rights to it: the Creative Commons CC0 1.0 Universal Public
+Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/; its
+text in src/third_party/minimp3/LICENSE).

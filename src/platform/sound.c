@@ -830,10 +830,11 @@ static FILE *cd_open_track(int n, const char **ext, char *from, size_t size)
     char own[1200];
     FILE *f;
     int i;
-    for (i = 0; i < 2; i++) {       /* a scenario's own first */
-        snprintf(own, sizeof own, "Music\\Track%02d.%s", n, i ? "wav" : "ogg");
+    for (i = 0; i < 3; i++) {       /* a scenario's own first */
+        static const char *const exts[3] = {"ogg", "mp3", "wav"};
+        snprintf(own, sizeof own, "Music\\Track%02d.%s", n, exts[i]);
         if (plat_scenario_file(own, own, sizeof own) && host_file_ready(own) && (f = fopen(own, "rb"))) {
-            *ext = i ? "wav" : "ogg";
+            *ext = exts[i];
             if (from)
                 snprintf(from, size, "%s", own);
             cd.own = 0;
@@ -908,16 +909,56 @@ static void cd_stop(UINT code)
     cd_notify(code);
 }
 
+int plat_music_any;
+
+/* f read whole and handed to the host: its size, 0 if it did not start. */
+static long cd_start(FILE *f)
+{
+    long len = -1;
+    void *data = NULL;
+    int ok = 0;
+    host_music_volume(cd_per_mille());
+    plat_log("cdaudio: volume %d/1000\n", cd_per_mille());
+    if (fseek(f, 0, SEEK_END) == 0 && (len = ftell(f)) > 0 && fseek(f, 0, SEEK_SET) == 0 &&
+        (data = malloc((size_t)len)) && fread(data, 1, (size_t)len, f) == (size_t)len)
+        ok = host_music_play(data, (uint32_t)len);
+    free(data);
+    fclose(f);
+    return ok ? len : 0;
+}
+
+/* The next of the scenario's own tunes that plays (scenario_music.c), where
+   the game chose track n by chance. */
+static long cd_play_tune(int n, char *from, size_t size)
+{
+    int tries;
+    for (tries = 0; plat_scenario_tune(from, size) && tries < plat_scenario_tunes(); tries++) {
+        FILE *f = host_file_ready(from) ? fopen(from, "rb") : NULL;
+        long len;
+        cd.own = 0;
+        if (f && (len = cd_start(f)) > 0) {
+            cd.playing = 1;
+            cd.current = n;
+            return len;
+        }
+        plat_log("cdaudio: cannot play %s\n", from);
+    }
+    return 0;
+}
+
 /* Track n (Music\TrackNN.ogg, else .wav, else OpenCiv2's own: cd_open_track)
    read whole and handed to the host, which decodes it as it plays (on a
    thread of its own: also while a system menu holds the message loop); its
    size, 0 if it did not start; from: where it is. */
 static long cd_play(int n, const char **ext, char *from, size_t size)
 {
-    FILE *f = cd_open_track(n, ext, from, size);
-    long len = -1;
-    void *data = NULL;
-    int ok = 0;
+    FILE *f;
+    long len;
+    int any = plat_music_any;
+    plat_music_any = 0;
+    if (any && !cd_virtual && (len = cd_play_tune(n, from, size)) > 0)
+        return len;
+    f = cd_open_track(n, ext, from, size);
     if (!f)
         return 0;
     if (cd_virtual) {
@@ -931,14 +972,7 @@ static long cd_play(int n, const char **ext, char *from, size_t size)
         replay_log_music("play", n);
         return len;
     }
-    host_music_volume(cd_per_mille());
-    plat_log("cdaudio: volume %d/1000\n", cd_per_mille());
-    if (fseek(f, 0, SEEK_END) == 0 && (len = ftell(f)) > 0 && fseek(f, 0, SEEK_SET) == 0 &&
-        (data = malloc((size_t)len)) && fread(data, 1, (size_t)len, f) == (size_t)len)
-        ok = host_music_play(data, (uint32_t)len);
-    free(data);
-    fclose(f);
-    if (!ok)
+    if (!(len = cd_start(f)))
         return 0;
     cd.playing = 1;
     cd.current = n;

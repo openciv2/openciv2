@@ -96,6 +96,17 @@ async function main() {
         if (await evaluate('document.documentElement.scrollWidth > innerWidth'))
             throw new Error('the start screen scrolls sideways on a narrow page');
         await send('Emulation.setDeviceMetricsOverride', {width: 1024, height: 768, deviceScaleFactor: 1, mobile: false});
+        // (the music the page decodes: each file's size, first bytes and length in seconds, or why not)
+        await evaluate(`{
+            window.civ2Decoded = [];
+            const decode = BaseAudioContext.prototype.decodeAudioData;
+            BaseAudioContext.prototype.decodeAudioData = function (bytes, ...rest) {
+                const is = [bytes.byteLength, String.fromCharCode(...new Uint8Array(bytes, 0, 4))];
+                const p = decode.call(this, bytes, ...rest);
+                p.then((b) => window.civ2Decoded.push([...is, b.duration]), (e) => window.civ2Decoded.push([...is, String(e)]));
+                return p;
+            };
+        }`);
         await clickPlay(send);
         await waitFor('window.civ2Fs && document.getElementById("front").hidden', 120000, 'the game\'s first picture');
         const settle = settler(evaluate, 250);
@@ -131,6 +142,7 @@ async function main() {
                 await shot(String(i).padStart(2, '0'));
                 await key('Enter', 13);
             }
+            log('music decoded: ' + JSON.stringify(await evaluate('window.civ2Decoded')));
             log('memory: ' + Math.round((await evaluate('performance.memory.usedJSHeapSize')) / 1e6) + ' MB of the page\'s heap');
         }
         if (errors.length)

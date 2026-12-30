@@ -13,6 +13,8 @@ import {iniGet, iniSet, hdWanted, hasOriginalPictures, ORIGINAL_PICTURES} from '
 // a scenario's folder
 assert.equal(folderName('Heroes 2: the mod. '), 'Heroes 2 the mod');
 assert.equal(folderName('...'), 'Scenario');
+assert.deepEqual(findScenarios(['M/m.scn', 'M/list.wpl', 'M/list.m3u', 'M/MUSIC/1 - a.mp3', 'M/MUSIC/b.mid', 'M/x.pdf'])[0].files
+    .map((f) => f[0]), [0, 1, 2, 3]);
 assert.deepEqual(findScenarios(['X/readme.txt']), []);
 assert.deepEqual(findScenarios(['Mods/Dune/Dune2.SCN', 'Mods/Dune/1EXTRA_FILES/VIDEO/OPENING.AVI', 'Mods/Dune/_README.pdf',
     'Mods/Dune/2ALT_FILES/b.scn', 'Mods/readme.txt', 'Mods/H/h.scn', 'Mods/Dune/../../x.scn'],

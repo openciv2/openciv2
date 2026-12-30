@@ -64,7 +64,7 @@ printf 'call snd_cd_play_track 5ddbc7 2\nwait 5000\nquit\n' > $script
 run() {
     name=$1; shift
     rm -rf "$PWD/run/$name"
-    env "$@" CIV2_TEST_AUDIO=1 CIV2_REALTIME=1 SDL_AUDIODRIVER=dummy TIMEOUT=120 \
+    env CIV2_TEST_AUDIO=1 CIV2_REALTIME=1 SDL_AUDIODRIVER=dummy TIMEOUT=120 "$@" \
         sh tools/native-run.sh $script "$PWD/run/$name" > "$PWD/run/$name.log" 2>&1
 }
 # own NAME WHAT: track 2 played from data/native/music (and not ended at once)
@@ -135,6 +135,32 @@ if [ -f data/native/hd/pictures.txt ]; then
     fi
 else
     echo "SKIP music with HD graphics: no data/native/hd (make hd-art)"
+fi
+# A scenario's own MP3s in its playlist's order (docs/EXTRAS.md), one of the
+# original's scenarios with two made for this (tests/make_mp3.py) begun
+# from a folder of links to the game's; SDL's disk driver, which plays
+# several sounds at a time (the menu's too), as a sound card
+scn=$(find "$game" -maxdepth 2 -iname '*.scn' 2>/dev/null | sort | head -1)
+if [ -n "$classic" ] && [ -n "$scn" ]; then
+    g=/tmp/music_scenario
+    rm -rf $g && cp -as "$game" $g && mkdir -p $g/Scenario/Tones/Music || exit 1
+    cp "$scn" $g/Scenario/Tones/TONES.SCN
+    python3 tests/make_mp3.py "$g/Scenario/Tones/Music/first one.mp3" 4
+    python3 tests/make_mp3.py "$g/Scenario/Tones/Music/Another.mp3" 4
+    printf '#EXTM3U\r\nMusic\\first one.mp3\r\nD:\\Mine\\Another.mp3\r\n' > $g/Scenario/Tones/list.m3u
+    { printf 'wait 3000\nkey Down Down Down\nwait 500\nfile Scenario\\Tones\\TONES.SCN\nkey Return\nwait 4000\n'
+      for i in 1 2 3 4 5 6; do printf 'key Return\nwait 1500\n'; done
+      printf 'call snd_sync_music_option 46e320\nwait 11000\nquit\n'; } > $script
+    run music-scenario CIV2_GAME=$g CIV2_TEST_HD= SDL_AUDIODRIVER=disk
+    got=$(sed -n 's/.*cdaudio: playing track .* from .*\/\(.*\.mp3\) .*/\1/p' run/music-scenario/hook.log | head -3 | tr '\n' '|')
+    if [ "$got" != "first one.mp3|Another.mp3|first one.mp3|" ]; then
+        echo "FAIL: a scenario's own MP3s, played: $got (run/music-scenario/hook.log)"; fail=1
+    fi
+    volume music-scenario 1000 "a scenario's own MP3s (as they are)"
+    rm -rf $g
+    done="$done; a scenario's own MP3s in its playlist's order"
+else
+    echo "SKIP a scenario's own MP3s: no original game or scenario in $game"
 fi
 [ $fail = 0 ] && echo "PASS music fallback ($(wc -l < run/music-decode.txt) tracks decoded$done)"
 exit $fail

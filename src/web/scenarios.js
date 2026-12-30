@@ -8,8 +8,8 @@ const slash = (p) => p.lastIndexOf('/');
 const dirOf = (p) => (slash(p) < 0 ? '' : p.slice(0, slash(p)));
 const baseOf = (p) => p.slice(slash(p) + 1);
 
-// what the game never reads: the author's papers, playlists, programs
-const UNREAD = /\.(pdf|docx?|rtf|html?|url|lnk|jpe?g|png|bmp|m3u|wpl|midi?|mp3|zip|7z|rar|exe|bat|db)$|(^|\/)(\.[^/]*|__MACOSX\/.*)$/i;
+// what the game never reads: the author's papers, MIDI music, programs
+const UNREAD = /\.(pdf|docx?|rtf|html?|url|lnk|jpe?g|png|bmp|midi?|zip|7z|rar|exe|bat|db)$|(^|\/)(\.[^/]*|__MACOSX\/.*)$/i;
 
 // A folder's name for the game: its paths are at most 128 bytes long
 export function folderName(name) {

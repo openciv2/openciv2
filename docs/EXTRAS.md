@@ -272,8 +272,11 @@ each file the game looks
   as files of pictures on every system, the browser too; no program code in them is ever run.
 * A wonder's movie (`VIDEO\WONDERnn.AVI`) is shown in a scenario where the scenario has its own; the
   original shows none in scenarios.
-* Music: `MUSIC\TrackNN.ogg` or `.wav` (`Track02` is the first), before the game's track of that
-  number. MIDI and MP3 files are not played.
+* Music: MP3, Ogg Vorbis (`.ogg`) and `.wav` files under any names, one after another in the place of
+  the game's background music: those of the scenario's playlist (`.m3u` or `.wpl`, in its folder or
+  in `MUSIC`), in its order, else all in `MUSIC` in the order of their names. A file named
+  `TrackNN` (`Track02` is the first) takes the place of the CD's track of that number, also where an
+  event plays that track. MIDI files are not played (`src/platform/scenario_music.c`).
 * With HD graphics the scenario's own pictures, videos and technology icons (those of its
   `ICONS.GIF`) are kept; OpenCiv2's art is drawn only for what the scenario leaves as the game has it.
 
