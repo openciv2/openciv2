@@ -18,6 +18,15 @@ extern "C" {
 
 /* Host path for a Windows path; for_create: the last component may not exist. */
 void plat_host_path(const char *win, char *host, size_t n, int for_create);
+/* The folder of the scenario played, as the game has it (NULL: none);
+   the game's (src/game/scenario_files.cpp). */
+extern const char *(*plat_scenario_dir)(void);
+/* The scenario's own file for the game folder's rel ("VIDEO\\OPENING.AVI"),
+   in its folder or that folder's 1EXTRA_FILES: 1, its host path in host. */
+int plat_scenario_file(const char *rel, char *host, size_t n);
+/* Whether the scenario has a picture library (module, "mk.dll") of its own
+   with the picture id. */
+int plat_scenario_picture(const char *module, int id);
 int plat_chdir(const char *win);
 int plat_getcwd(char *win, int n);
 void plat_win_path(const char *host, char *win, size_t n);   /* a host path as the game sees it */

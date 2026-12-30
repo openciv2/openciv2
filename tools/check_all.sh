@@ -148,6 +148,7 @@ step web-unit   --needs web,fetch-browser -- $NODE src/web/test/unit.mjs
 step web-setup  --needs web,fetch-browser -- $NODE src/web/test/setup.mjs
 step web-net    --needs web,fetch-browser -- $NODE src/web/test/net.mjs
 step web-start  --needs web,fetch-browser -- $NODE src/web/test/start.mjs
+step web-scenario --needs web,fetch-browser -- $NODE src/web/test/scenario.mjs
 step web-smoke  --needs web,fetch-browser -- $NODE src/web/test/smoke.mjs
 step web-hd     --needs web,fetch-browser -- $NODE src/web/test/hd.mjs
 step web-sound  --needs web,fetch-browser -- $NODE src/web/test/sound.mjs

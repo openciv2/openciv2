@@ -411,6 +411,18 @@ Exporta servata
 Ludi tui servati, scaenaria a te facta, CIV.INI, CIV2.DAT et HALLFAME.DAT, ut .zip
 @@openciv2.web.import
 Importa servata
+@@openciv2.web.scenario
+Scaenarium adde
+@@openciv2.web.scenario_title
+Scrinium scaenarii cum fasciculo .scn: deinde in ludo sub Scaenarium incipere adest
+@@openciv2.web.scenario_adding
+Scaenarium additur: %s ex %s fasciculis
+@@openciv2.web.scenario_added
+Scaenarium additum: %s. In ludo elige Scaenarium incipere, deinde scrinium Scenario.
+@@openciv2.web.scenario_none
+Nullum scaenarium in hoc scrinio est: elige scrinium in quo fasciculus .scn est.
+@@openciv2.web.scenario_failed
+Scaenarium addi non potuit: %s
 @@openciv2.web.saves_heading
 Ludi servati
 @@openciv2.web.close

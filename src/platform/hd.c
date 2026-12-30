@@ -34,6 +34,7 @@
 #include <unistd.h>
 #include "plat.h"
 #include "hd.h"
+#include "plat_files.h"
 #include "../host/host.h"
 
 extern char plat_data_dir[];
@@ -1296,22 +1297,27 @@ void hd_sheet_clear(void *bits)
 
 static void paint_whole(Bitmap *b, int pid, int whole, int part);
 
+int hd_icons_scenario;
+
 void hd_sheet_loaded(void *bits, const char *filename)
 {
     Bitmap *b;
-    char cwd[1024];
+    char cwd[1024], own[1200];
     const char *base = filename, *s;
     size_t i;
     int id;
     if (!hd_on || !(b = bmp_of_bits(bits)))
         return;
     reloaded(b);
-    /* a scenario's own art is kept: only the game's folder's sheets */
-    if (!getcwd(cwd, sizeof cwd) || strcmp(cwd, plat_game_dir))
-        return;
     for (s = filename; *s; s++)
         if (*s == '/' || *s == '\\' || *s == ':')
             base = s + 1;
+    /* a scenario's own art is kept: only the game's folder's sheets */
+    i = !getcwd(cwd, sizeof cwd) || strcmp(cwd, plat_game_dir) || plat_scenario_file(base, own, sizeof own);
+    if (!strcasecmp(base, "icons.gif"))
+        hd_icons_scenario = (int)i;
+    if (i)
+        return;
     memcpy(b->hd_sheet, "file/", 5);
     for (i = 0; base[i] && base[i] != '.' && i < sizeof b->hd_sheet - 6; i++)
         b->hd_sheet[5 + i] = (char)tolower((unsigned char)base[i]);
@@ -1392,6 +1398,7 @@ static const struct {
    Superhighways: the pack has no landscape of its own for it); painted
    whole, as WHOLE's are.  Without them, as WHOLE says. */
 extern char plat_res_module[];
+extern int plat_res_scenario;
 
 static const char *landscape_key(int id, char *key, size_t n)
 {
@@ -1582,7 +1589,7 @@ void hd_resource_loaded(void *bits, int id)
     if (!hd_on || !(b = bmp_of_bits(bits)))
         return;
     reloaded(b);
-    if (!hd_art)
+    if (!hd_art || plat_res_scenario)       /* (a scenario's own picture is kept) */
         return;
     snprintf(b->hd_sheet, sizeof b->hd_sheet, "resource/%s/gifs/%d", plat_res_module, id);
     for (i = 0; i < sizeof WHOLE / sizeof *WHOLE; i++)
@@ -2611,6 +2618,9 @@ int hd_wonder_find(int n, int installed, int *w, int *h, char *path, size_t len)
     FILE *f;
     if (n < 0 || n > 99 || (installed && !hd_art) || (plat_replay && !getenv("CIV2_TEST_WONDER")))
         return 0;
+    snprintf(path, len, "VIDEO\\WONDER%02d.AVI", n);
+    if (plat_scenario_file(path, path, len))        /* the scenario's own */
+        return 0;
     snprintf(path, len, "%s/wonders/wonder%02d.webp", plat_data_dir, n);
     if (!(f = fopen(path, "rb")))
         return 0;
@@ -2645,6 +2655,9 @@ int hd_herald_find(const char *code, HdHerald *h, char *path, size_t n)
     for (i = 0; i < 3; i++)
         want[i] = (char)(code[i] >= 'a' && code[i] <= 'z' ? code[i] - 32 : code[i]);
     want[3] = 0;
+    snprintf(file, sizeof file, "KINGS\\HRLD%s.AVI", want);
+    if (plat_scenario_file(file, file, sizeof file))        /* the scenario's own */
+        return 0;
     for (d = 0; !found && d < 2; d++) {
         snprintf(file, sizeof file, "%s/%s/heralds.txt", plat_data_dir, dirs[d]);
         if (!(f = fopen(file, "r")))

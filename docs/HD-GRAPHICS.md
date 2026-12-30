@@ -452,7 +452,8 @@ The rest is in the platform layer (`src/platform/hd.c`):
   it then copies to its windows; before, such text was enlarged until something else gave the
   surface a plane, which in the browser looked like jagged menus until a game was loaded.)
 * **Sheets**: when the game loads one of its sheets (`TERRAIN1.BMP`/`.GIF` ...) from its own
-  folder, the surface remembers which; a scenario's own sheets are its own art and keep it.
+  folder, the surface remembers which; a scenario's own sheets are its own art and keep it
+  (so are the pictures of its own libraries: [EXTRAS.md](EXTRAS.md#a-scenarios-own-pictures-videos-and-music)).
 * **Sprites**: when the game takes a sprite from a sheet (`Sprite::encode_from_surface`) at a
   rectangle the pack has a picture for, the sprite gets that picture; the terrain blends get
   theirs by role after `gfx_load_terrain_sprites`.  A sprite taken from what is on a surface

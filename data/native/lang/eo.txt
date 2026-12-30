@@ -416,6 +416,18 @@ Eksporti konserva¼ojn
 Viaj konservitaj ludoj, la scenaroj, kiujn vi faris, CIV.INI, CIV2.DAT kaj HALLFAME.DAT, kiel .zip
 @@openciv2.web.import
 Importi konserva¼ojn
+@@openciv2.web.scenario
+Aldoni scenaron
+@@openciv2.web.scenario_title
+La dosierujo de scenaro kun øia dosiero .scn: øi poste estas en la ludo sub Komenci scenaron
+@@openciv2.web.scenario_adding
+La scenaro estas aldonata: %s el %s dosieroj
+@@openciv2.web.scenario_added
+Scenaro aldonita: %s. En la ludo elektu Komenci scenaron, poste la dosierujon Scenario.
+@@openciv2.web.scenario_none
+Estas neniu scenaro en tiu dosierujo: elektu la dosierujon, en kiu estas la dosiero .scn.
+@@openciv2.web.scenario_failed
+Ne eblis aldoni la scenaron: %s
 @@openciv2.web.saves_heading
 Konservitaj ludoj
 @@openciv2.web.close

@@ -412,6 +412,18 @@ Civilization II Multiplayer Gold Edition 在哪裡？（它的安裝資料夾、
 您的存檔、您製作的劇本、CIV.INI、CIV2.DAT 與 HALLFAME.DAT，打包為 .zip
 @@openciv2.web.import
 匯入存檔
+@@openciv2.web.scenario
+加入劇本
+@@openciv2.web.scenario_title
+劇本的資料夾，內含其 .scn 檔：之後可在遊戲中開始該劇本
+@@openciv2.web.scenario_adding
+正在加入劇本：%s / %s 個檔案
+@@openciv2.web.scenario_added
+已加入劇本：%s。請在遊戲中選擇開始劇本，再選擇 Scenario 資料夾。
+@@openciv2.web.scenario_none
+該資料夾中沒有劇本：請選擇 .scn 檔所在的資料夾。
+@@openciv2.web.scenario_failed
+無法加入劇本：%s
 @@openciv2.web.saves_heading
 存檔
 @@openciv2.web.close

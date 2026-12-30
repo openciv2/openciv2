@@ -410,6 +410,18 @@ Spielstände exportieren
 Ihre Spielstände, Ihre selbst erstellten Szenarien, CIV.INI, CIV2.DAT und HALLFAME.DAT als .zip
 @@openciv2.web.import
 Spielstände importieren
+@@openciv2.web.scenario
+Szenario hinzufügen
+@@openciv2.web.scenario_title
+Der Ordner eines Szenarios mit seiner .scn-Datei: Es steht dann im Spiel unter Szenario beginnen
+@@openciv2.web.scenario_adding
+Das Szenario wird hinzugefügt: %s von %s Dateien
+@@openciv2.web.scenario_added
+Szenario hinzugefügt: %s. Im Spiel Szenario beginnen wählen, dann den Ordner Scenario.
+@@openciv2.web.scenario_none
+In diesem Ordner ist kein Szenario: Wählen Sie den Ordner mit der .scn-Datei.
+@@openciv2.web.scenario_failed
+Das Szenario konnte nicht hinzugefügt werden: %s
 @@openciv2.web.saves_heading
 Spielstände
 @@openciv2.web.close

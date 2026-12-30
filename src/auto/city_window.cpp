@@ -2,6 +2,7 @@
  * (tools/gen_c.py, now edited directly), in address order. */
 #include "auto_common.h"
 #include "lang.h"
+#include "../platform/plat_files.h"
 
 /* 00500e00 auto */
 /* Library Function - Multiple Matches With Different Base Names
@@ -50,13 +51,57 @@
    
    Library: Visual Studio 1998 Debug */
 
-/* 0050101f auto */
-void __cdecl city_window_load_background(void)
+/* (port) Part of city_window_load_background (0050101f): CITY.GIF drawn on
+   the window's backdrop; a scenario's own while it is played
+   (docs/EXTRAS.md).  PALETTE: null when it is loaded again for that (a
+   palette takes a random number). */
+static char city_bg_from[1200];
 
+static void city_window_draw_background(DibSurface *surface,Sprite *sprite,GamePalette *palette)
 {
   i32 height;
   i32 width;
   i8 dest_rect[16];
+
+  city_bg_from[0] = 0;
+  plat_scenario_file("CITY.GIF",city_bg_from,sizeof city_bg_from);
+  ((DibSurface *)((i8 *)&city_window_bg_surface))->release();
+  surface->load_gif_file((const char *)&str_city_gif,10,0xc0,palette);
+  if (palette == (GamePalette *)0x0) {
+    surface->set_palette((GamePalette *)((i8 *)&game_palette_block.game_palette));
+  }
+  sprite->grab_from_surface(surface,7,0,0,0x27c,0x1a5);
+  surface->release();
+  height = ((CityWindow *)((i8 *)&city_wnd.window))->scale(0x1a5);
+  width = ((CityWindow *)((i8 *)&city_wnd.window))->scale(0x27c);
+  ((DibSurface *)((i8 *)&city_window_bg_surface))->DibSurface::create(width,height);
+  gfx_set_zoom_scale(city_wnd_state.bg_size_level * 4 - 8);
+  sprite->draw((RECT *)dest_rect,&city_window_bg_surface,0,0);
+  gfx_reset_zoom_scale();
+}
+
+/* (port) A city opened: the backdrop loaded again where a scenario with its
+   own is played since, or no longer. */
+static void city_window_check_background(void)
+{
+  char from[1200] = "";
+
+  if (city_wnd_state.bg_size_level == 0) return;
+  plat_scenario_file("CITY.GIF",from,sizeof from);
+  if (strcmp(from,city_bg_from) == 0) return;
+  DibSurface surface;
+  Sprite sprite;
+  surface_ctor(&surface);
+  ON_SCOPE_EXIT(surface_dtor(&surface));
+  sprite_init(&sprite);
+  ON_SCOPE_EXIT(sprite_destroy(&sprite));
+  city_window_draw_background(&surface,&sprite,(GamePalette *)0x0);
+}
+
+/* 0050101f auto */
+void __cdecl city_window_load_background(void)
+
+{
   DibSurface surface;
   GamePalette palette;
   Sprite sprite;
@@ -69,16 +114,7 @@ void __cdecl city_window_load_background(void)
   ON_SCOPE_EXIT(palette.destroy());
   if (city_wnd.size_level != city_wnd_state.bg_size_level) {
     city_wnd_state.bg_size_level = city_wnd.size_level;
-    ((DibSurface *)((i8 *)&city_window_bg_surface))->release();
-    surface.load_gif_file((const char *)&str_city_gif,10,0xc0,&palette);
-    sprite.grab_from_surface(&surface,7,0,0,0x27c,0x1a5);
-    surface.release();
-    height = ((CityWindow *)((i8 *)&city_wnd.window))->scale(0x1a5);
-    width = ((CityWindow *)((i8 *)&city_wnd.window))->scale(0x27c);
-    ((DibSurface *)((i8 *)&city_window_bg_surface))->DibSurface::create(width,height);
-    gfx_set_zoom_scale(city_wnd_state.bg_size_level * 4 - 8);
-    sprite.draw((RECT *)dest_rect,&city_window_bg_surface,0,0);
-    gfx_reset_zoom_scale();
+    city_window_draw_background(&surface,&sprite,&palette);
   }
   return;
 }
@@ -3484,6 +3520,7 @@ void CityWindow::open(int city)
   if (bot_city_notice(city)) {
     return;  /* (port) a bot's city: no window to wait on (docs/BOTS.md) */
   }
+  city_window_check_background();  /* (port) */
   if ((city_turn.processing == 0) ||
      ((((((flushing = XD_InFlushSendBuffer(), flushing == 0 && (net.unit_create_busy == 0)) && (net.unit_delete_busy == 0)
          ) && (((net.city_create_busy == 0 && (net.city_delete_busy == 0)) &&

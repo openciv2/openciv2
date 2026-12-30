@@ -3,6 +3,7 @@
 #include "auto_common.h"
 #include "../platform/hd.h"
 #include "hd_game.h"
+#include "../platform/plat_files.h"
 void hd_bind_cityview(CityViewWindow *w);
 
 /* 00454260 auto */
@@ -1002,7 +1003,11 @@ void WonderMovieWindow::play()
   wonder_movie_w = 0x140;
   wonder_movie_h = 0xf0;
   resize();
-  if (((game.game_flags & GAME_SAVED_AS_SCENARIO) == 0) && ((game.game_flags & GAME_SCENARIO) == 0)) {
+  /* (port) in a scenario only its own movie (docs/EXTRAS.md) */
+  char own_name[24], own_file[1200];
+  snprintf(own_name, sizeof own_name, "VIDEO\\WONDER%02d.AVI", wonder_index);
+  if ((((game.game_flags & GAME_SAVED_AS_SCENARIO) == 0) && ((game.game_flags & GAME_SCENARIO) == 0)) ||
+      plat_scenario_file(own_name, own_file, sizeof own_file)) {
     str_clear((char *)path);
     crt_strcat((char *)path,(const char *)&str_civ2_video_wonder);
     if (wonder_index < 10) {

@@ -413,6 +413,18 @@ OpenCiv2: εγκατάσταση του παιχνιδιού
 Τα αποθηκευμένα παιχνίδια σας, τα σενάρια που φτιάξατε, τα CIV.INI, CIV2.DAT και HALLFAME.DAT, σε ένα .zip
 @@openciv2.web.import
 Εισαγωγή αποθηκεύσεων
+@@openciv2.web.scenario
+Προσθήκη σεναρίου
+@@openciv2.web.scenario_title
+Ο φάκελος ενός σεναρίου, με το αρχείο .scn: μετά βρίσκεται στο παιχνίδι, στην έναρξη σεναρίου
+@@openciv2.web.scenario_adding
+Προσθήκη του σεναρίου: %s από %s αρχεία
+@@openciv2.web.scenario_added
+Το σενάριο προστέθηκε: %s. Στο παιχνίδι, επιλέξτε την έναρξη σεναρίου και μετά τον φάκελο Scenario.
+@@openciv2.web.scenario_none
+Δεν υπάρχει σενάριο σε αυτόν τον φάκελο: επιλέξτε τον φάκελο όπου βρίσκεται το αρχείο .scn.
+@@openciv2.web.scenario_failed
+Δεν ήταν δυνατή η προσθήκη του σεναρίου: %s
 @@openciv2.web.saves_heading
 Αποθηκευμένα παιχνίδια
 @@openciv2.web.close

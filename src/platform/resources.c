@@ -6,6 +6,7 @@
  */
 #include "plat.h"
 #include "hd.h"
+#include "plat_files.h"
 #include "../host/host.h"
 
 /* A resource found: one handle for each, kept until its module is freed (Windows'
@@ -34,15 +35,22 @@ static HMODULE exe_module;
 static unsigned rd32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
 static unsigned rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
 
+static Module *load_pe_file(const char *host, const char *winpath);
+
 static Module *load_pe(const char *winpath)
 {
     char host[1024];
+    plat_host_path(winpath, host, sizeof host, 0);
+    return load_pe_file(host, winpath);
+}
+
+static Module *load_pe_file(const char *host, const char *winpath)
+{
     FILE *f;
     Module *m;
     long n;
     unsigned pe, nsec, i, rsrc_rva, opt;
 
-    plat_host_path(winpath, host, sizeof host, 0);
     f = fopen(host, "rb");
     if (!f)
         return NULL;
@@ -282,14 +290,62 @@ FARPROC WINAPI GetProcAddress(HMODULE h, LPCSTR name)
 /* ---- resources ---- */
 
 char plat_res_module[32];       /* the module the last resource found is in */
+int plat_res_scenario;          /* it is the scenario's own */
+
+/* The scenario's own library for the game's m (tiles.dll ...; its pictures
+   alone are read: no library's code is ever run), or NULL.  A library that
+   lacks a picture leaves the game's.  Kept until another scenario is
+   played. */
+static Module *scenario_module(const char *file)
+{
+    static struct { char file[32]; Module *m; } known[16];
+    static int nknown;
+    static char of[300];
+    const char *dir = plat_scenario_dir ? plat_scenario_dir() : NULL;
+    char host[1200];
+    int i;
+    if (strcmp(of, dir ? dir : "")) {
+        for (i = 0; i < nknown; i++)
+            if (known[i].m) {
+                Module *m = known[i].m;
+                while (m->resources) {
+                    Res *r = m->resources;
+                    m->resources = r->next;
+                    obj_free(r->handle);
+                    free(r);
+                }
+                free(m->image);
+                free(m);
+            }
+        nknown = 0;
+        snprintf(of, sizeof of, "%s", dir ? dir : "");
+    }
+    if (!dir || strlen(file) >= sizeof known[0].file)
+        return NULL;
+    for (i = 0; i < nknown; i++)
+        if (!strcmp(known[i].file, file))
+            return known[i].m;
+    if (nknown == 16)
+        return NULL;
+    strcpy(known[nknown].file, file);
+    known[nknown].m = plat_scenario_file(file, host, sizeof host) ? load_pe_file(host, file) : NULL;
+    return known[nknown++].m;
+}
+
+int plat_scenario_picture(const char *module, int id)
+{
+    unsigned size;
+    Module *m = scenario_module(module);
+    return m && find_res_in(m, MAKEINTRESOURCEA(id), "GIFS", &size) != NULL;
+}
 
 HRSRC WINAPI FindResourceA(HMODULE h, LPCSTR name, LPCSTR type)
 { API_TRACE();
     Res *r;
     unsigned size;
-    Module *m = module_of(h);
-    const unsigned char *p = find_res(m, name, type, &size);
-    if (!p)
+    Module *m = module_of(h), *own = NULL;
+    const unsigned char *p;
+    if (!m)
         return 0;
     {   /* the module's file name, lower case (HD graphics: the pack's resource/MODULE/...) */
         const char *base = m->name, *c;
@@ -301,6 +357,14 @@ HRSRC WINAPI FindResourceA(HMODULE h, LPCSTR name, LPCSTR type)
             plat_res_module[i] = (char)tolower((unsigned char)base[i]);
         plat_res_module[i] = 0;
     }
+    if (m != module_of(0) && !m->builtin && (own = scenario_module(plat_res_module)) &&
+        (p = find_res(own, name, type, &size)))
+        m = own;
+    else
+        p = find_res(m, name, type, &size);
+    if (!p)
+        return 0;
+    plat_res_scenario = m == own;
     for (r = m->resources; r; r = r->next)
         if (r->p == p && r->size == size)
             return r->handle;

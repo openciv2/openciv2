@@ -827,7 +827,20 @@ static FILE *cd_open_own(int n, const char **ext, char *from, size_t size)
    folder's first, OpenCiv2's only for a track it lacks. */
 static FILE *cd_open_track(int n, const char **ext, char *from, size_t size)
 {
-    FILE *f = hd_art ? cd_open_own(n, ext, from, size) : NULL;
+    char own[1200];
+    FILE *f;
+    int i;
+    for (i = 0; i < 2; i++) {       /* a scenario's own first */
+        snprintf(own, sizeof own, "Music\\Track%02d.%s", n, i ? "wav" : "ogg");
+        if (plat_scenario_file(own, own, sizeof own) && host_file_ready(own) && (f = fopen(own, "rb"))) {
+            *ext = i ? "wav" : "ogg";
+            if (from)
+                snprintf(from, size, "%s", own);
+            cd.own = 0;
+            return f;
+        }
+    }
+    f = hd_art ? cd_open_own(n, ext, from, size) : NULL;
     if ((cd.own = f != NULL))
         return f;
     if ((f = cd_track_file(n, *ext = "ogg")) || (f = cd_track_file(n, *ext = "wav"))) {

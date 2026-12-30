@@ -256,6 +256,31 @@ and unit tests (`CIV2_TEST_SHARP=N` turns it on at density N in a replay:
 `harness/extras/x-sharp.txt`, and Settings' `x-options-sharp`).  In the browser version:
 in Settings as natively, or `?sharp=0` in the address ([BROWSER.md](BROWSER.md#hd-graphics)).
 
+## A scenario's own pictures, videos and music
+
+Many scenarios come with files their author made to be copied over the game's own: the picture
+libraries (`Tiles.dll`, `Mk.dll`, `Cv.dll`, `Ss.dll` ...), `VIDEO`, `KINGS`, `LOSER.AVI`,
+`City.gif`. OpenCiv2 reads them from the scenario's folder while the scenario (or a saved game in
+its folder) is played, so nothing need be copied and the game's own files stay as they are. For
+each file the game looks
+
+1. in the scenario's folder, under the path it has in the game's (`VIDEO\OPENING.AVI`),
+2. in the folder `1EXTRA_FILES` in the scenario's, where some authors keep these files,
+3. in the game's folder, as ever.
+
+* A picture library gives only the pictures it has; the others are the game's. Libraries are read
+  as files of pictures on every system, the browser too; no program code in them is ever run.
+* A wonder's movie (`VIDEO\WONDERnn.AVI`) is shown in a scenario where the scenario has its own; the
+  original shows none in scenarios.
+* Music: `MUSIC\TrackNN.ogg` or `.wav` (`Track02` is the first), before the game's track of that
+  number. MIDI and MP3 files are not played.
+* With HD graphics the scenario's own pictures, videos and technology icons (those of its
+  `ICONS.GIF`) are kept; OpenCiv2's art is drawn only for what the scenario leaves as the game has it.
+
+The main menu is shown before a scenario is chosen, so it stays the game's own.
+(`src/platform/files.c`: `plat_scenario_file`; `src/platform/resources.c`: `scenario_module`.) In the
+browser: [BROWSER.md](BROWSER.md#adding-a-scenario).
+
 ## Large pictures in the Civilopedia
 
 A scenario can bring its own large Civilopedia pictures, as scenario authors already make them for

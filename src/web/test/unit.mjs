@@ -6,8 +6,25 @@ import {vkOf, Wheel, desktopScale, argbToRgba, smallScreen, smallDesktop} from '
 import {MemFS, makeWasi, normalize} from '../wasi.js';
 import {unzip, unzipBlob, zip as makeZip, crc32} from '../zip.js';
 import {savesKind, playerFiles, importPath, savesToImport} from '../saves.js';
+import {folderName, findScenarios} from '../scenarios.js';
 import {deflateRawSync, inflateRawSync} from 'node:zlib';
 import {iniGet, iniSet, hdWanted, hasOriginalPictures, ORIGINAL_PICTURES} from '../options.js';
+
+// a scenario's folder
+assert.equal(folderName('Heroes 2: the mod. '), 'Heroes 2 the mod');
+assert.equal(folderName('...'), 'Scenario');
+assert.deepEqual(findScenarios(['X/readme.txt']), []);
+assert.deepEqual(findScenarios(['Mods/Dune/Dune2.SCN', 'Mods/Dune/1EXTRA_FILES/VIDEO/OPENING.AVI', 'Mods/Dune/_README.pdf',
+    'Mods/Dune/2ALT_FILES/b.scn', 'Mods/readme.txt', 'Mods/H/h.scn', 'Mods/Dune/../../x.scn'],
+    ['SCENARIO/ROME.SCN', 'SCENARIO/dune/dune2.scn']), [
+    {name: 'H', files: [[5, 'SCENARIO/H/h.scn']]},
+    {name: 'Dune', files: [[0, 'SCENARIO/dune/dune2.scn'], [1, 'SCENARIO/dune/1EXTRA_FILES/VIDEO/OPENING.AVI'],
+        [3, 'SCENARIO/dune/2ALT_FILES/b.scn'], [6, 'SCENARIO/dune/x.scn']]}]);
+{
+    const e = [['Scenario/D/a.sav', {mtime: 5}], ['Scenario/D/mine.sav', {mtime: 9}], ['Scenario/D/b.sav', {mtime: 8}]];
+    assert.deepEqual(playerFiles(e, {names: [], at: 1}, {'scenario/d/a.sav': 5, 'scenario/d/b.sav': 5}),
+        ['Scenario/D/mine.sav', 'Scenario/D/b.sav']);
+}
 
 // keys
 assert.equal(vkOf({code: 'KeyA', key: 'a'}), 0x41);

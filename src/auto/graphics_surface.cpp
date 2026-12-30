@@ -259,7 +259,7 @@ i32 DibSurface::load_gif_file(const char *filename,uint first_color,uint color_c
                              (ushort)lzw_min_code,stride
                              ,width2,height2,(i8 *)bits);
                 win_dispatch_custom_msgs();
-                set_palette(palette);
+                if (palette != 0) set_palette(palette);  /* (port) null: none */
                 result = dib_is_top_down(dib);
                 if (result == 0) {
                   dib_flip_vertical(dib);

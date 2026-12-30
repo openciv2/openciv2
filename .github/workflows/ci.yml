@@ -193,6 +193,8 @@ jobs:
           tools/toolchain/node/bin/node src/web/test/net.mjs
       - name: The start without the game (start.mjs)
         run: tools/toolchain/node/bin/node src/web/test/start.mjs
+      - name: A scenario's folder added (scenario.mjs)
+        run: tools/toolchain/node/bin/node src/web/test/scenario.mjs
       - name: The smoke test and HD graphics (smoke.mjs, hd.mjs; they skip without the game)
         run: |
           tools/toolchain/node/bin/node src/web/test/smoke.mjs

@@ -135,6 +135,7 @@
     <span class="dim" data-t="web.saves_heading">Saved games</span><br>
     <button class="export-saves" id="export-saves" title="Your saved games, the scenarios you made, CIV.INI, CIV2.DAT and HALLFAME.DAT, as a .zip" data-t="web.export" data-t-title="web.export_title">Export saves</button>
     <label class="button" for="import-saves" id="import-label" tabindex="0" data-t="web.import">Import saves</label>
+    <label class="button" for="add-scenario" id="scenario-label" tabindex="0" title="A scenario's folder, with its .scn file: it is then in the game's Begin Scenario" data-t="web.scenario" data-t-title="web.scenario_title">Add a scenario</label>
   </div>
   </div>
  </section>
@@ -173,6 +174,7 @@
  </section>
 </div>
 <div id="game" hidden><canvas id="screen" tabindex="0"></canvas></div>
+<input id="add-scenario" type="file" webkitdirectory multiple>
 <input id="import-saves" type="file" multiple accept=".sav,.zip,.scn,.mp,.ini,.dat">
 <dialog id="relay-dialog"><div class="dialog-title" data-t="web.relay_title">Network games</div>
   <div class="dialog-text" id="relay-text"></div>

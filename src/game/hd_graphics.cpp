@@ -9,6 +9,7 @@
 #include "auto_common.h"
 #include "../platform/hd.h"
 #include "hd_game.h"
+#include "../platform/plat_files.h"
 extern "C" void plat_log(const char *fmt, ...);
 extern "C" int replay_hold;
 
@@ -58,6 +59,8 @@ void hd_bind_cityview(CityViewWindow *w)
     static const char *const set[4] = {"ancient", "medieval", NULL, "modern"};
     int era = civ_city_style_era(cities[w->city_id].owner), i;
     char key[40];
+    if (plat_scenario_picture("cv.dll", 310))       /* a scenario's own houses */
+        era = -1;
     for (i = 0; i < 4; i++) {
         hd_sprite_forget(&w->large_building_sprites_a[i]);
         hd_sprite_forget(&w->small_building_sprites_a[i]);
@@ -182,7 +185,7 @@ void hd_throne_room(ThroneRoomWindow *v, int choices)
     const u8 *levels = (const u8 *)civs[v->throne_civ].throne_room;
     char key[64];
     int i, r, x, y;
-    if (!throne_hall(v))
+    if (plat_scenario_picture("pv.dll", 100) || !throne_hall(v))    /* (a scenario's own throne room is kept) */
         return;
     if (choices && (throne_owner || (throne_owner = (unsigned char *)malloc(640 * 480)))) {
         hd_picture_fill((void *)v->throne_surface_wnd.bits, 0, 0, 640, 480, 0x70000000);
@@ -229,7 +232,7 @@ void hd_advance_begin(int advance)
 {
     char key[24];
     Sprite *icon;
-    if (!hd_art || advance < 0 || advance >= ADV_COUNT)
+    if (!hd_art || hd_icons_scenario || advance < 0 || advance >= ADV_COUNT)
         return;
     icon = advance_icon(advance);
     snprintf(key, sizeof key, "advance/%d", advance);
@@ -404,7 +407,7 @@ void hd_recolour_end(DibSurface *surface, const RECT *area)
 void hd_diplomacy_flag(DibSurface *room, int colour)
 {
     char key[40];
-    if (!hd_art || pack_tint(colour) < 0)
+    if (!hd_art || pack_tint(colour) < 0 || plat_scenario_picture("mk.dll", 200))
         return;
     snprintf(key, sizeof key, "tint/faction/flag/%d", pack_tint(colour));
     hd_picture((void *)room->bits, key, 24, 16, 28, 44, 1);
@@ -461,7 +464,7 @@ static const struct {
 const char *hd_portrait_key(int portrait, char *key, size_t n)
 {
     int id;
-    if (!hd_art || portrait < 0 || portrait >= 42)
+    if (!hd_art || portrait < 0 || portrait >= 42 || plat_scenario_picture("mk.dll", 220 + portrait))
         return NULL;
     snprintf(key, n, "crop/resource/mk.dll/gifs/%d/1,1,225,275", 220 + portrait);
     if (hd_picture_own(key))
@@ -722,7 +725,7 @@ void hd_spaceship(SpaceshipWindow *w)
     int n[6], built[6], k, i, pw, ph, launched = w->launch_state == 3;
     double b[4], scale, ox, oy;
     ship_cover_of = NULL;
-    if (!hd_art || !hd_picture_size("ship/structural-spine", &pw, &ph))
+    if (!hd_art || plat_scenario_picture("ss.dll", 499) || !hd_picture_size("ship/structural-spine", &pw, &ph))
         return;     /* a pack without the pieces: the original's ship, enlarged */
     for (i = 0; i < 6; i++) {
         n[i] = civs[w->ship_civ].spaceship_parts[i];

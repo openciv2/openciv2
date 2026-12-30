@@ -8,6 +8,7 @@ import {runGame, smallScreen} from './host.js';
 import {openStore} from './store.js';
 import {unzip, unzipBlob} from './zip.js';
 import {exportSaves, importSaves} from './saves.js';
+import {addScenarios} from './scenarios.js';
 import {findDisc} from './setup_run.js';
 import {hdWanted, hasOriginalPictures, iniGet, iniSet} from './options.js';
 import {t, languages, pageLanguage, urlLanguage, withLanguage, useLanguage, langFile, parseLang, match} from './i18n.js';
@@ -503,7 +504,36 @@ function fullScreen() {
     } catch (e) { /* not here */ }
 }
 
+// Its Add a scenario: the scenario's folder, kept with the game's files
+async function scenarioChosen(store, list) {
+    window.civ2Scenarios = null;
+    try {
+        if (navigator.storage && navigator.storage.persist)
+            navigator.storage.persist().catch(() => {});
+        status(t('web.scenario_adding', 0, list.length));
+        const names = await addScenarios(store, list, (n, of) => status(t('web.scenario_adding', n, of)));
+        window.civ2Scenarios = names;   // (the tests)
+        status(names.length ? t('web.scenario_added', names.join(', ')) : t('web.scenario_none'));
+    } catch (e) {
+        console.error(e);
+        status(t('web.scenario_failed', e.message));
+    }
+}
+
 function savesControls(store) {
+    const scenario = $('scenario-label');
+    scenario.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $('add-scenario').click();
+        }
+    };
+    $('add-scenario').onchange = async (e) => {
+        const list = [...e.target.files];
+        e.target.value = '';
+        if (list.length)
+            await scenarioChosen(store, list);
+    };
     $('export-saves').onclick = () => exportClicked(store);
     // (the click that opens the file chooser starts the sound: the saves
     // imported go straight into the game)
@@ -676,7 +706,7 @@ function loadsFrac() {
 let keptP = null;
 // (the game's movies and music, most of its size, without their bytes:
 // read when the game opens one, host_file_ready; wasi.js, putLazy)
-const lazyFile = (k) => /\.avi$/i.test(k) || /^music\//i.test(k);
+const lazyFile = (k) => /\.avi$/i.test(k) || /(^|\/)music\/[^/]*$/i.test(k);
 const keptFiles = (store) => keptP || (keptP = mark('files', store.allButLazy(lazyFile)));
 const keptChanged = () => {
     keptP = null;

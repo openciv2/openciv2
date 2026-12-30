@@ -12,6 +12,7 @@
  */
 #include "plat.h"
 #include "hd.h"
+#include "plat_files.h"
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -226,6 +227,56 @@ static void synth_path(char *host, size_t n)
     }
 }
 
+/* A scenario's own files (docs/EXTRAS.md).  Scenario authors give files to
+   be copied over the game's (its picture libraries, VIDEO, KINGS, LOSER.AVI,
+   City.gif ...) in a folder 1EXTRA_FILES in the scenario's; here they are
+   read from there, or from the scenario's folder itself, while it is
+   played, and the game's stay as they are. */
+const char *(*plat_scenario_dir)(void);
+
+int plat_scenario_file(const char *rel, char *host, size_t n)
+{
+    static const char *const sub[2] = {"", "1EXTRA_FILES\\"};
+    static int busy;            /* (plat_host_path asks here again) */
+    const char *dir = plat_scenario_dir && !busy ? plat_scenario_dir() : NULL;
+    char win[1400], path[1200];
+    struct stat st;
+    int i, found = 0;
+    if (!dir)
+        return 0;
+    busy = 1;
+    for (i = 0; i < 2 && !found; i++) {
+        snprintf(win, sizeof win, "%s\\%s%s", dir, sub[i], rel);
+        plat_host_path(win, path, sizeof path, 0);
+        found = stat(path, &st) == 0 && S_ISREG(st.st_mode);
+    }
+    busy = 0;
+    if (found)
+        snprintf(host, n, "%s", path);
+    return found;
+}
+
+/* The game folder's file host, a video, sound, track or picture: the
+   scenario's own, where it has one. */
+static int scenario_path(char *host, size_t n)
+{
+    static const char *const folders[] = {"video/", "kings/", "music/", "sound/"};
+    const char *rel, *ext;
+    size_t i;
+    if (!plat_scenario_dir || game_root(host) != plat_game_dir || !host[strlen(plat_game_dir)])
+        return 0;
+    rel = host + strlen(plat_game_dir) + 1;
+    ext = strrchr(rel, '.');
+    if (!ext)
+        return 0;
+    if (!strchr(rel, '/'))
+        return (!strcasecmp(ext, ".avi") || !strcasecmp(ext, ".gif")) && plat_scenario_file(rel, host, n);
+    for (i = 0; i < sizeof folders / sizeof *folders; i++)
+        if (!strncasecmp(rel, folders[i], 6) && !strchr(rel + 6, '/'))
+            return plat_scenario_file(rel, host, n);
+    return 0;
+}
+
 void plat_host_path(const char *win, char *host, size_t n, int for_create)
 {
     char tmp[1024], *comp, *save = NULL;
@@ -274,6 +325,8 @@ void plat_host_path(const char *win, char *host, size_t n, int for_create)
     own_path(host, n, for_create);
     audit_path(win, host, for_create);
     if (!for_create) {
+        if (scenario_path(host, n))
+            return;
         files_path(host, n);
         synth_path(host, n);
     }
@@ -490,6 +543,10 @@ HFILE WINAPI OpenFile(LPCSTR name, LPOFSTRUCT of, UINT style)
     struct stat st;
     int fd, mode = O_RDONLY;
     plat_host_path(name, host, sizeof host, (style & (OF_CREATE | OF_WRITE | OF_READWRITE | OF_DELETE)) != 0);
+    /* (the game opens its pictures to read and write, though it only reads
+       them: a scenario's own then too) */
+    if ((style & OF_READWRITE) && !(style & (OF_CREATE | OF_DELETE)))
+        scenario_path(host, sizeof host);
     if (of) {
         memset(of, 0, sizeof *of);
         of->cBytes = sizeof *of;

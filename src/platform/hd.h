@@ -91,6 +91,7 @@ unsigned char *plat_text_caption(const unsigned *cp, int n, float px, int *w, in
 /* A 640x480 sheet (TERRAIN1, UNITS ...) was loaded into this surface from
    the file name (the game's own folder only: a scenario's art is its own). */
 void hd_sheet_loaded(void *bits, const char *filename);
+extern int hd_icons_scenario;           /* ICONS.GIF as last loaded: a scenario's own */
 /* A picture was loaded into this surface from resource GIFS id of a
    library (the module FindResource last found it in): the pack's picture
    resource/MODULE/gifs/ID, and its crops for the sprites taken from it. */

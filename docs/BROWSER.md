@@ -292,6 +292,19 @@ kept first).
 Use them to keep your saves safe, or to move them to another browser or computer, or to and from
 the desktop version.
 
+## Adding a scenario
+
+*Add a scenario* on the start screen takes a scenario's folder, the one with its `.scn` file (unpack
+a `.zip` or `.7z` first; a folder with several scenarios' folders in it adds them all). It is kept in
+the browser's storage, in the game's `Scenario` folder, and found there by the main menu's *Begin
+Scenario*. Its pictures, videos and music are its own while it is played, the files its author made
+to be copied over the game's (`1EXTRA_FILES`) too
+([EXTRAS.md](EXTRAS.md#a-scenarios-own-pictures-videos-and-music)); the game's files stay as they are.
+Files the game does not read (`.pdf`, `.jpg`, playlists, MIDI, MP3) are left out. Adding the folder
+again replaces its files; *Export saves* takes the games you saved in it, not the scenario.
+(`src/web/scenarios.js`; test: `src/web/test/scenario.mjs`, with a real scenario's folder as its
+argument to begin it.)
+
 ## Network games
 
 A web page cannot open the game's TCP connections itself, so network games go through a small

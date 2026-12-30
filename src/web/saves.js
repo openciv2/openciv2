@@ -25,7 +25,9 @@ export function savesKind(name) {
 // store.js's meta), so that the scenarios it came with stay out unless the
 // player changed them; without it (a copy made before it was noted) a
 // scenario is the player's if written well after Civ2Art.dll was copied.
-export function playerFiles(entries, game) {
+// scenarios: the files of scenarios added on the page ({path in lower case:
+// its date}, scenarios.js), not the player's until the game writes them.
+export function playerFiles(entries, game, scenarios = {}) {
     const shipped = game ? new Set(game.names.map((n) => n.toLowerCase())) : null;
     let since = game ? game.at : Infinity;
     if (!game)
@@ -34,6 +36,8 @@ export function playerFiles(entries, game) {
                 since = v.mtime + 10 * 60 * 1000;
     return entries.filter(([k, v]) => {
         const kind = savesKind(k);
+        if (scenarios[k.toLowerCase()] === v.mtime)
+            return false;
         if (kind === 'scn')
             return shipped ? !shipped.has(k.toLowerCase()) || v.mtime > since : v.mtime > since;
         return kind !== null;
@@ -48,7 +52,7 @@ export async function exportSaves(store) {
     const game = await store.getMeta('game');
     const wanted = (await store.keys()).filter((k) => savesKind(k) || (!game && k.toLowerCase() === 'civ2art.dll'));
     const entries = (await Promise.all(wanted.map(async (k) => [k, await store.get(k)]))).filter(([, v]) => v);
-    const keys = new Set(playerFiles(entries, game));
+    const keys = new Set(playerFiles(entries, game, await store.getMeta('scenarios') || {}));
     const files = entries.filter(([k]) => keys.has(k)).map(([k, v]) => ({name: k, data: v.data, mtime: v.mtime}));
     return {data: await zip(files), names: files.map((f) => f.name)};
 }
