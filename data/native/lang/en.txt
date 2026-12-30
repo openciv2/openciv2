@@ -411,6 +411,18 @@ Export saves
 Your saved games, the scenarios you made, CIV.INI, CIV2.DAT and HALLFAME.DAT, as a .zip
 @@openciv2.web.import
 Import saves
+@@openciv2.web.scenario
+Add a scenario
+@@openciv2.web.scenario_title
+A scenario's folder, with its .scn file: it is then in the game's Begin Scenario
+@@openciv2.web.scenario_adding
+Adding the scenario: %s of %s files
+@@openciv2.web.scenario_added
+Scenario added: %s. In the game, choose Begin Scenario, then the folder Scenario.
+@@openciv2.web.scenario_none
+There is no scenario in that folder: choose the folder its .scn file is in.
+@@openciv2.web.scenario_failed
+Could not add the scenario: %s
 @@openciv2.web.saves_heading
 Saved games
 @@openciv2.web.close

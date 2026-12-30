@@ -40,20 +40,29 @@ struct Module {
     Res *resources;
     char name[260];
     unsigned char *image;
+    int builtin;
 };
 
-static Module *the_module;
+static Module *the_module, the_exe, scenario_lib;
 static const HMODULE exe_module = 1, dll = 2;
-static Module *module_of(HMODULE) { return the_module; }
+static Module *module_of(HMODULE h) { return h ? the_module : &the_exe; }
 
 // Two resources: "A" and "B" (the same bytes twice, as a module may have).
-static const unsigned char bytes_a[8] = {1}, bytes_b[8] = {2};
-static const unsigned char *find_res(Module *, const char *name, const char *, unsigned *size)
+static const unsigned char bytes_a[8] = {1}, bytes_b[8] = {2}, bytes_own[8] = {3};
+static const unsigned char *find_res(Module *m, const char *name, const char *, unsigned *size)
 {
     *size = 8;
+    if (m == &scenario_lib)             // (a scenario's library has an "A" of its own, no "B")
+        return !strcmp(name, "A") ? bytes_own : nullptr;
     return !strcmp(name, "A") ? bytes_a : !strcmp(name, "B") ? bytes_b : nullptr;
 }
 char plat_res_module[32];
+int plat_res_scenario;
+static bool scenario_played;
+static Module *scenario_module(const char *file)
+{
+    return scenario_played && !strcmp(file, "takeciv.dll") ? &scenario_lib : nullptr;
+}
 
 static std::set<Handle> live;
 static Handle next_handle = 100;
@@ -79,6 +88,20 @@ int main()
     assert(made == 2);
     assert(!FindResourceA(dll, "C", "GIFS"));
     assert(!std::strcmp(plat_res_module, "takeciv.dll"));
+    // a scenario's own library first (docs/EXTRAS.md), the game's for what it lacks
+    assert(!plat_res_scenario);
+    scenario_played = true;
+    HRSRC own = FindResourceA(dll, "A", "GIFS");
+    assert(own && own != a && scenario_lib.resources && scenario_lib.resources->p == bytes_own && plat_res_scenario);
+    assert(FindResourceA(dll, "A", "GIFS") == own);
+    assert(FindResourceA(dll, "B", "GIFS") == b && !plat_res_scenario);
+    m->builtin = 1;                                             // (not for the port's built-in ones)
+    assert(FindResourceA(dll, "A", "GIFS") == a);
+    m->builtin = 0;
+    scenario_played = false;
+    assert(FindResourceA(dll, "A", "GIFS") == a && !plat_res_scenario);
+    obj_free(own);
+    std::free(scenario_lib.resources);
     assert(FreeLibrary(dll) == TRUE);                           // (the module freed: its handles too)
     assert(live.empty());
     std::printf("module freed: live handles %zu\n", live.size());

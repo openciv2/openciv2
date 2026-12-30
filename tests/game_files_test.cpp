@@ -7,6 +7,8 @@
 // SOURCE src/platform/files.c own_path
 // SOURCE src/platform/files.c files_path
 // SOURCE src/platform/files.c synth_path
+// SOURCE src/platform/files.c plat_scenario_file
+// SOURCE src/platform/files.c scenario_path
 // SOURCE src/platform/files.c plat_host_path
 // SOURCE src/platform/files.c win_path_of_host
 // SOURCE src/platform/files.c plat_chdir
@@ -78,6 +80,8 @@ struct Find { DIR *d; char dir[1024]; char other[1200]; int second; char pattern
 static char plat_game_dir[1024], plat_win_dir[1024], plat_files_dir[1024];
 static DWORD last_error;
 static int hd_art;
+static const char *(*plat_scenario_dir)(void);
+void plat_host_path(const char *win, char *host, size_t n, int for_create);
 
 static HANDLE obj_new(int, void *p) { return p; }
 static int plat_audit_on() { return 0; }
@@ -215,6 +219,29 @@ int main() {
     assert(list("*.S*") == (std::set<std::string>{"AUTO.SAV", "ROME.SCN"}));
     assert(chdir(plat_game_dir) == 0);
     assert(list("Scenario\\Rome\\*.S*") == (std::set<std::string>{"AUTO.SAV", "ROME.SCN"}));
+
+    // a scenario's own files (docs/EXTRAS.md): videos, sounds, music and pictures in its folder
+    // or its 1EXTRA_FILES, while it is played
+    for (const char *d : {"/orig/Scenario/Rome/1EXTRA_FILES", "/orig/Scenario/Rome/1EXTRA_FILES/VIDEO",
+                          "/orig/Scenario/Rome/VIDEO", "/orig/Video"})
+        assert(mkdir((base + d).c_str(), 0777) == 0);
+    for (const char *f : {"/orig/Video/A.AVI", "/orig/Video/B.AVI", "/orig/Video/C.AVI", "/orig/CITY.GIF",
+                          "/orig/Scenario/Rome/VIDEO/A.AVI", "/orig/Scenario/Rome/1EXTRA_FILES/VIDEO/A.AVI",
+                          "/orig/Scenario/Rome/1EXTRA_FILES/VIDEO/B.AVI", "/orig/Scenario/Rome/1EXTRA_FILES/CITY.GIF",
+                          "/orig/Scenario/Rome/1EXTRA_FILES/RULES.TXT"})
+        put(f, "x");
+    assert(host("Video\\A.AVI", 0) == "/orig/Video/A.AVI");
+    plat_scenario_dir = [] { return "Scenario\\Rome"; };
+    assert(host("Video\\A.AVI", 0) == "/orig/Scenario/Rome/VIDEO/A.AVI");
+    assert(host("Video\\B.AVI", 0) == "/orig/Scenario/Rome/1EXTRA_FILES/VIDEO/B.AVI");
+    assert(host("Video\\C.AVI", 0) == "/orig/Video/C.AVI");
+    assert(host("CITY.GIF", 0) == "/orig/Scenario/Rome/1EXTRA_FILES/CITY.GIF");
+    assert(host("CITY.GIF", 1) == "/game/CITY.GIF");            // (written: the game's)
+    assert(host("RULES.TXT", 0) == "/game/RULES.TXT");          // (its texts: the game's own way)
+    assert(host("Scenario\\Rome\\ROME.SCN", 0) == "/game/Scenario/Rome/ROME.SCN");
+    assert(!plat_scenario_file("CV.DLL", win, sizeof win));
+    plat_scenario_dir = [] { return (const char *)nullptr; };
+    assert(host("Video\\A.AVI", 0) == "/orig/Video/A.AVI" && host("CITY.GIF", 0) == "/orig/CITY.GIF");
 
     // the original's own full path
     std::string full = "Z:" + base + "/orig/Scenario/Rome/NEW.SAV";
