@@ -4546,6 +4546,10 @@ int __cdecl civ_create(int civ)
             y2 = (uint)start_positions.y[civs[civ].tribe];
             attempts = 0;
           }
+          if (big_game && game.turn == 0 &&     /* (OpenCiv2) as many civilizations as were chosen */
+             (2000 < attempts || (int)y2 < 3 || map.height - 3 <= (int)y2)) {
+            attempts = big_find_start(civ,&x2,&y2) != 0 ? 0 : attempts;
+          }
           if (2000 < attempts) {
             no_start_units = 1;
           }

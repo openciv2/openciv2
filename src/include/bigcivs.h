@@ -113,6 +113,7 @@ int setup_big_choice(int num_enemies);
 int big_game_asked(void);
 struct CasualtyEntry &casualty_at(int civ, int i);      /* the losses, 300 for each civilization */
 int civ_edge_color(int civ, int usual);
+int big_find_start(int civ, unsigned *x, unsigned *y);  /* where the usual search finds none */
 int big_game_offered(void);     /* whether the new game's dialogs offer it */
 void big_probe(int);
 void big_meet_probe(int);

@@ -127,7 +127,7 @@ U sentries the stack
 @@openciv2.setup.civs14
 14 Civilizations
 @@openciv2.setup.huge
-Huge   (120x160 squares, for 21 civilizations)
+Huge   (120x160 squares, very long game)
 @@openciv2.limits.title
 Limits
 @@openciv2.limits.intro

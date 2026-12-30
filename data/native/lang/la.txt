@@ -127,7 +127,7 @@ U acervum in excubiis ponit
 @@openciv2.setup.civs14
 14 gentes
 @@openciv2.setup.huge
-Ingens (120x160 quadra, gentibus 21)
+Ingens (120x160 quadra, ludus longissimus)
 @@openciv2.limits.title
 Limites
 @@openciv2.limits.intro

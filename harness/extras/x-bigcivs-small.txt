@@ -1,0 +1,46 @@
+# A big game (docs/EXTRAS.md) on the smallest world: 21 civilizations chosen,
+# all 21 there although the original's search finds a start for only nine
+# ("big start: ..." in hook.log for the others), and the Cheat menu's Reveal
+# Map lists each of them once (docs/BUGS.md, B51).
+# test: CIV2_TEST_EXTRAS=1 CIV2_TEST_BIG=1 CIV2_TEST_TIMERS=1 CIV2_TEST_FIXES=1 CIV2_TEST_FULL=1280x960
+wait 8000
+key Return
+wait 3000
+key Up
+wait 500
+key Return
+wait 3000
+key Return
+wait 3000
+key Up Up
+wait 500
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 5000
+key Return
+wait 1500000
+key Return
+wait 5000
+key Return
+wait 5000
+key Return
+wait 5000
+key Return              # the tutorial's windows
+wait 5000
+call big_probe 0
+wait 1000
+call cheat_reveal_map
+wait 3000
+shot reveal
+key Return
+wait 3000
+shot world

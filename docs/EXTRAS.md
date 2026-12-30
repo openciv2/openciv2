@@ -278,7 +278,8 @@ A new single-player game can have 14 or all 21 of the game's civilizations inste
 most 7: "21 Civilizations" and "14 Civilizations" stand above the original's
 choices under Select Level Of Competition. Select Size Of World has one size more, "Huge"
 (120x160 squares), which is the one to take: on a normal world 21 civilizations have room for
-two or three cities each.
+two or three cities each. Where the original's search finds a civilization no place to start (it
+would be left out of the game), the free place farthest from the others is taken.
 
 * Each civilization has a colour of its own (the original gives the Romans, the Russians and
   the Celts the same white) on its flags, shields, banners and in the power graph, whose list

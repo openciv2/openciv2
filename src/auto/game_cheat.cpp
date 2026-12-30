@@ -476,6 +476,7 @@ void __cdecl cheat_reveal_map(void)
   Dialog dialog2(0x4000);
   dialog2.load_text((const char *)&str_debug_7,(const char *)&str_revealmap,1);
   for (civ = 0; civ < CIV_SLOTS; civ++) {
+    if (bugfix_ui(51) && civ != 0 && (game.civs_alive & 1 << civ) == 0) continue;  /* B51 */
     text_clear();
     label = civ_get_adjective(civ);
     text_append((const char *)label);

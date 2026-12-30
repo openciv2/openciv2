@@ -80,6 +80,7 @@ match anyway, or a crash. A **state** fix stays off in network games whatever it
 | `Fix.B48` | state | [An attack draws the attackers out of the cities around it](#b48-an-attack-draws-the-attackers-out-of-the-cities-around-it) |
 | `Fix.B49` | state | [A transport moving to land troops ignores an undefended enemy city](#b49-a-transport-moving-to-land-troops-ignores-an-undefended-enemy-city) |
 | `Fix.B50` | state | [An invasion ship looks at one city in eight each turn](#b50-an-invasion-ship-looks-at-one-city-in-eight-each-turn) |
+| `Fix.B51` | UI only | [Reveal Map lists civilizations that are not in the game](#b51-reveal-map-lists-civilizations-that-are-not-in-the-game) |
 
 An earlier version's `Mode=Classic` (Settings' Mode page, now gone) becomes `FixBugs=0`
 at the next start, with Classic graphics and the additions off ([EXTRAS.md](EXTRAS.md#what-classic-mode-was)).
@@ -1036,6 +1037,18 @@ at King from 2000 B.C. (accelerated start), the other fixes on:
 - **Saves:** the original reads them as before: its graph draws the samples (column 0 unread),
   those of a large empire smaller than they were (at their own scale).
 - **Status: fixed** (`bugfix_state(42)`).
+
+### B51. Reveal Map lists civilizations that are not in the game
+- **Where:** `src/auto/game_cheat.cpp`, `cheat_reveal_map` (0055560f): the Cheat menu's Reveal Map
+  offers the map as each civilization knows it, for all eight places, without looking whether
+  a civilization has the place.
+- **What goes wrong:** a game with 3 civilizations offers seven; a destroyed one stays in the list;
+  and one the game found no place for on the map (`civ_create`) is offered as the Romans once
+  more. In a game with 21 civilizations on a small world the Romans stood there 13 times.
+  Chosen, the player becomes a civilization that does not exist.
+- **Source:** our code (a user's play-test).
+- **Fix:** only the barbarians and the civilizations in the game are listed.
+- **Status: fixed** (`bugfix_ui(51)`).
 
 ## Memory errors of the original (fixed in every mode)
 

@@ -288,6 +288,38 @@ struct CasualtyEntry &casualty_at(int civ, int i)
     return civ < CIV_BASE || !big_game ? net.casualty_log[civ * 300 + i] : high[civ - CIV_BASE][i];
 }
 
+/* A start for a civilization in a crowded world, where the original's search
+   (civ_create_find_start: random places, far enough from the others) gave up
+   and the civilization would be left out: of all free land squares the one
+   farthest from the units there are, then the most fertile.  No rand(). */
+int big_find_start(int civ, unsigned *x, unsigned *y)
+{
+    int best = -1, apart = 0;
+    for (int ty = 3; ty < map.height - 3; ty++)
+        for (int tx = ty & 1; tx < map.width; tx += 2) {
+            if (!map_in_bounds(tx, ty) || tile_is_ocean(tx, ty) || tile_has_hut(tx, ty) ||
+                tile_city_or_unit_owner(tx, ty) >= 0)
+                continue;
+            int fertility = tile_owner_or_fertility(tx, ty), dist = 12;
+            int land = landmass_table_block.landmass_recs[tile_landmass(tx, ty)].fertile_tiles;
+            for (int i = 0; i < game.num_units; i++)
+                if (units[i].id != 0) {
+                    int d = map_distance_diag(tx, ty, units[i].x, units[i].y);
+                    if (d < dist)
+                        dist = d;
+                }
+            if (dist < 2)
+                continue;
+            int score = dist * 8 + (fertility > 15 ? 15 : fertility) + (fertility >= 8 ? 40 : 0) + (land >= 8 ? 40 : 0);
+            if (score > best)
+                best = score, apart = dist, *x = (unsigned)tx, *y = (unsigned)ty;
+        }
+    if (plat_replay)
+        plat_log("big start: civilization %d at %d,%d, %d from the next\n", civ, best < 0 ? -1 : (int)*x,
+                 best < 0 ? -1 : (int)*y, apart);
+    return best >= 0;
+}
+
 int big_game_offered(void)
 {
     return plat_extras && game.multiplayer == 0 && (!plat_replay || getenv("CIV2_TEST_BIG"));
