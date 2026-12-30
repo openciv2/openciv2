@@ -3510,7 +3510,12 @@ int __cdecl city_calc_trade_happiness(uptr city)
     (*(i8 *)&city_calc.unhappy_count) = (int)cities[city].size;
   }
   city_happy_clamp_stage(city,0);
-  (*(i8 *)&city_calc.happy_count) = city_calc.lux_total >> 1;
+  if (bugfix_state(52)) {    /* B52: 256 luxuries and more: as many as the byte holds */
+    (*(i8 *)&city_calc.happy_count) = int_clamp(city_calc.lux_total >> 1,0,0x7f);
+  }
+  else {
+    (*(i8 *)&city_calc.happy_count) = city_calc.lux_total >> 1;
+  }
   city_happy_clamp_stage(city,1);
   result = city_has_improvement(city,IMP_COLOSSEUM);
   if (result != 0) {

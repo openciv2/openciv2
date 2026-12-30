@@ -81,6 +81,7 @@ match anyway, or a crash. A **state** fix stays off in network games whatever it
 | `Fix.B49` | state | [A transport moving to land troops ignores an undefended enemy city](#b49-a-transport-moving-to-land-troops-ignores-an-undefended-enemy-city) |
 | `Fix.B50` | state | [An invasion ship looks at one city in eight each turn](#b50-an-invasion-ship-looks-at-one-city-in-eight-each-turn) |
 | `Fix.B51` | UI only | [Reveal Map lists civilizations that are not in the game](#b51-reveal-map-lists-civilizations-that-are-not-in-the-game) |
+| `Fix.B52` | state | [256 luxuries or more make no citizen happy](#b52-256-luxuries-or-more-make-no-citizen-happy) |
 
 An earlier version's `Mode=Classic` (Settings' Mode page, now gone) becomes `FixBugs=0`
 at the next start, with Classic graphics and the additions off ([EXTRAS.md](EXTRAS.md#what-classic-mode-was)).
@@ -166,6 +167,17 @@ games: the state fixes are on there (MGE has no play by e-mail: docs/STATUS.md).
 - **Fix:** no growth at 127 (the food box stays full). **State.**
 - **Saves:** none (sizes stay in range).
 - **Status: fixed** (`bugfix_state(16)`). The cheat menu's Set City Size still accepts any number.
+
+### B52. 256 luxuries or more make no citizen happy
+- **Where:** `src/auto/city.cpp`, `city_calc_trade_happiness` (004ea8e4): the citizens luxuries
+  make happy, one for every 2 (`city_calc.lux_total >> 1`), are written to a signed byte
+  (`city_calc.happy_count`) before `city_happy_clamp_stage` limits them to the city's size.
+- **What goes wrong:** from 256 luxuries the byte is negative, which counts as none: a city with
+  the most luxuries falls into disorder. From 512 it starts again from 0.
+- **Source:** issue #41 (jansvantner), traced here.
+- **Fix:** at most 127 (a city's size is at most that, B16). **State.**
+- **Saves:** none (a city's citizens are counted anew each turn).
+- **Status: fixed** (`bugfix_state(52)`); test: `tests/luxury_byte_test.cpp`.
 
 ### B25. A human unit under autoplay meets a lone diplomat and does what its stack says
 - **Where:** `src/auto/unit_move.cpp`, `unit_move_dir` (0059062c), its part `unit_move_dir_expel`:
