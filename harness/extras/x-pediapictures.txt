@@ -1,0 +1,117 @@
+# Large pictures in the Civilopedia (docs/EXTRAS.md, src/game/pedia_pictures.cpp),
+# made up by harness/pictures.py: a page of each kind with a picture of either
+# usual size, one with a picture too large (shown smaller), one whose file is
+# damaged and one without any (both the original's page).
+# test: CIV2_TEST_PICTURES=1 CIV2_TEST_FULL=1024x768
+# test hd: CIV2_TEST_PICTURES=1 CIV2_TEST_HD=2 CIV2_TEST_FULL=1024x768
+wait 8000
+key Down Down Down Down     # "Load a Game"
+wait 500
+file Ca_Auto.SAV
+key Return
+wait 20000
+key Return
+wait 5000
+call menu_command 4e2803 0 2305     # (black until the first key after a load)
+wait 3000
+key Down
+wait 1000
+call menu_command 4e2803 0 2305
+wait 3000
+key Home
+wait 500
+key Down Down Down Down Down               # Automobile
+wait 1000
+click 303 549              # Info
+wait 3000
+shot tech-05
+call menu_command 4e2803 0 2305
+wait 3000
+key Home
+wait 500
+key Down Down Down Down Down Down Down Down               # Bronze Working
+wait 1000
+click 303 549              # Info
+wait 3000
+shot tech-08
+call menu_command 4e2803 0 2305
+wait 3000
+key Home
+wait 500
+key Down Down Down Down Down Down               # Banking: no picture
+wait 1000
+click 303 549              # Info
+wait 3000
+shot tech-none
+call menu_command 4e2803 0 2307
+wait 3000
+key Home
+wait 500
+key Down               # Airport
+wait 1000
+click 303 549              # Info
+wait 3000
+shot build-32
+call menu_command 4e2803 0 2307
+wait 3000
+key Home
+wait 500
+key Down Down Down Down               # Barracks
+wait 1000
+click 303 549              # Info
+wait 3000
+shot build-02
+call menu_command 4e2803 0 2307
+wait 3000
+key Home
+wait 500
+key Down Down               # Aqueduct: too large
+wait 1000
+click 303 549              # Info
+wait 3000
+shot build-09
+call menu_command 4e2803 0 2307
+wait 3000
+key Home
+wait 500
+key Down Down Down               # Bank: a damaged file
+wait 1000
+click 303 549              # Info
+wait 3000
+shot build-10
+call menu_command 4e2803 0 2309
+wait 3000
+key Home
+wait 500
+# Adam Smith's
+wait 1000
+click 303 549              # Info
+wait 3000
+shot wonder-56
+call menu_command 4e2803 0 2309
+wait 3000
+key Home
+wait 500
+key Down Down               # Colossus
+wait 1000
+click 303 549              # Info
+wait 3000
+shot wonder-41
+call menu_command 4e2803 0 2311
+wait 3000
+key Home
+wait 500
+# AEGIS Cruiser
+wait 1000
+click 303 549              # Info
+wait 3000
+shot unit-39
+call menu_command 4e2803 0 2311
+wait 3000
+key Home
+wait 500
+key Down Down               # Archers
+wait 1000
+click 303 549              # Info
+wait 3000
+shot unit-04

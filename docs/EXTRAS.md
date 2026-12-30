@@ -256,6 +256,27 @@ and unit tests (`CIV2_TEST_SHARP=N` turns it on at density N in a replay:
 `harness/extras/x-sharp.txt`, and Settings' `x-options-sharp`).  In the browser version:
 in Settings as natively, or `?sharp=0` in the address ([BROWSER.md](BROWSER.md#hd-graphics)).
 
+## Large pictures in the Civilopedia
+
+A scenario can bring its own large Civilopedia pictures, as scenario authors already make them for
+the original with a patch: a folder `Pictures` in the scenario's folder, or in the game's folder
+for every game (the scenario's is looked in first). Each picture is a GIF, about 242x195 or 178x200;
+one larger than 250x205 is shown smaller. The number is the entry's line in `RULES.TXT`, from 0:
+
+| Files | Entries |
+|---|---|
+| `00tech.gif` to `99tech.gif` | technologies (`@CIVILIZE`) |
+| `01build.gif` to `38build.gif` | city improvements (`@IMPROVE`) |
+| `39wonder.gif` to `66wonder.gif` | wonders (`@IMPROVE`) |
+| `00unit.gif` to `61unit.gif` | units (`@UNITS`) |
+
+The picture stands at the top right of the entry's page, the text beside and below it; a
+technology's where its list of links leaves the most room, smaller if need be. An entry
+without a picture, or whose file is damaged, has the original's page. With Classic graphics the
+picture is shown in the game's own colours, with HD graphics in all of its own. OpenCiv2 brings no
+such pictures itself. (`src/game/pedia_pictures.cpp`; test: `harness/extras/x-pediapictures.txt`,
+with pictures made up by `harness/pictures.py`.)
+
 ## HD graphics
 
 HD graphics are OpenCiv2's default.  `Graphics=HD` in the same `[OpenCiv2]` section, or none

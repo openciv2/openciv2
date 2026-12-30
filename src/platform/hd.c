@@ -595,6 +595,47 @@ static const uint32_t *picture(int id, int w, int h, int opaque)
 
 /* ---- planes ---- */
 
+int hd_own_picture(const char *key, unsigned char *rgba, int w, int h)
+{
+    int id = find(key), i;
+    Entry *a, *more;
+    if (!hd_on || w <= 0 || h <= 0)
+        return 0;
+    if (id && (unsigned)id <= nentries - nmade)         /* the pack's */
+        return 0;
+    if (id) {
+        for (i = 0; i < 1024; i++) {
+            Scaled **q = &scaled[i], *p;
+            while ((p = *q)) {
+                if (p->id != id) {
+                    q = &p->next;
+                    continue;
+                }
+                *q = p->next;
+                scaled_bytes -= (uint64_t)p->w * p->h * 4;
+                free(p->px);
+                free(p);
+            }
+        }
+        a = &entries[id - 1];
+        free(a->rgba);
+    } else {
+        if (!(more = realloc(entries, (nentries + 1) * sizeof *entries)))
+            return 0;
+        entries = more;
+        a = entries + nentries++;
+        nmade++;
+    }
+    memset(a, 0, sizeof *a);
+    snprintf(a->key, sizeof a->key, "%s", key);
+    a->w = w;
+    a->h = h;
+    a->pw = w;
+    a->ph = h;
+    a->rgba = rgba;
+    return 1;
+}
+
 static int pixel_bytes(const Bitmap *b) { return b->bpp == 8 ? 1 : b->bpp == 32 ? 4 : 0; }
 
 static uint32_t logical(const Bitmap *b, const unsigned char *row, int x)

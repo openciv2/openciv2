@@ -1,6 +1,7 @@
 /*
  * The HD graphics' pictures decoded (src/platform/hd.c): PNG (the art pack's,
- * stb_image) or WebP (OpenCiv2's own, data/native/hd-extra; libwebp's
+ * stb_image), GIF (a scenario's: src/game/pedia_pictures.cpp; its first
+ * frame) or WebP (OpenCiv2's own, data/native/hd-extra; libwebp's
  * decoder, src/third_party/libwebp), told apart by their first bytes.
  */
 #include <stdio.h>
@@ -8,6 +9,7 @@
 #include <string.h>
 #include "hd.h"
 #define STBI_ONLY_PNG
+#define STBI_ONLY_GIF
 #define STBI_NO_STDIO
 #define STBI_NO_LINEAR
 #define STBI_NO_HDR
@@ -20,6 +22,8 @@ unsigned char *hd_decode_image(const unsigned char *data, size_t len, int *w, in
 {
     int ch;
     *w = *h = 0;
+    if (len > 13 && !memcmp(data, "GIF8", 4) && len <= 0x7fffffff)
+        return stbi_load_from_memory(data, (int)len, w, h, &ch, 4);
     if (len > 8 && !memcmp(data, "\x89PNG\r\n\x1a\n", 8) && len <= 0x7fffffff)
         return stbi_load_from_memory(data, (int)len, w, h, &ch, 4);
     if (len > 12 && !memcmp(data, "RIFF", 4) && !memcmp(data + 8, "WEBP", 4)) {

@@ -257,6 +257,13 @@ int extras_cities_limit(void);
 int extras_units_limit(void);
 struct MapView;
 int extra_on_by_default(const char *key);
+/* src/game/pedia_pictures.cpp: a scenario's large Civilopedia pictures */
+int pedia_picture_draw(PediaWindow *page, const RECT *content, const char *kind, int id);
+int pedia_picture_reserve(PediaWindow *page, const RECT *content, const char *kind, int id);
+void pedia_picture_place(PediaWindow *page);
+int pedia_picture_right(int y, int right);
+int pedia_picture_bottom(void);
+void pedia_picture_text(PediaWindow *page, GameFont *font, const char *text, int x, int y, int right, int bottom);
 int map_banners_on(void);       /* src/game/map_look.cpp: X45, X46 */
 void map_draw_city_banner(MapView *view, int city, int x, int y);
 void map_sight_begin(void);

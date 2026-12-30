@@ -35,6 +35,8 @@ if [ -n "$CIV2_NO_DAT" ]; then find /tmp/g -maxdepth 1 -iname '*.dat' -exec rm -
     find /tmp/g -maxdepth 1 -iname "$(basename "$f")" -exec rm -f {} +
 done
 [ -f /work/harness/CIV.INI ] && cp /work/harness/CIV.INI /tmp/g/
+# CIV2_TEST_PICTURES=1: large Civilopedia pictures, made up (harness/pictures.py)
+[ -z "$CIV2_TEST_PICTURES" ] || python3 /work/harness/pictures.py /tmp/g
 mkdir -p "$out"
 cd /tmp/g
 exe=${EXE:-civ2}

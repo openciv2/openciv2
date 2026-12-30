@@ -166,6 +166,9 @@ void hd_copy_end(void *dst_bits, void *src_bits, int dx, int dy, int sx, int sy,
    fractional), fitted inside it keeping its proportions (contain) or
    stretched; 0 if the pack has none (nothing drawn). */
 void hd_tinted_picture(const char *key, const char *white, const char *blue, unsigned rgb);
+/* A picture given by the game's side (RGBA, w x h; taken, freed here) under
+   KEY, in place of the one given before.  0: not taken. */
+int hd_own_picture(const char *key, unsigned char *rgba, int w, int h);
 int hd_picture(void *bits, const char *key, double x, double y, double w, double h, int contain);
 /* The pack's picture's proportions (its size in the game's pixels): 0 none. */
 int hd_picture_size(const char *key, int *w, int *h);

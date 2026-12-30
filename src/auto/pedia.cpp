@@ -3512,12 +3512,14 @@ void PediaWindow::draw_improvement()
   int row_height;
   i8 saved_clip[16];
   GameFont *font2;
+  int pictured;
   
   unused_flag = 0;
   get_clip((RECT *)saved_clip);
   set_clip((RECT *)&content_left);
   update_controls();
   fill_background((RECT *)&content_left,2);
+  pictured = pedia_picture_draw(this,(RECT *)&content_left,"wonder",pedia_wonder_ids[resize_border]);    /* (port) */
   font2 = (GameFont *)((i8 *)&font_size21);
   x2 = content_left + 10;
   content_width2 = rect_width((RECT *)&content_left);
@@ -3598,7 +3600,10 @@ void PediaWindow::draw_improvement()
   y2 += row_height * 2;
   load_improvement_text(improvement);
   text_len = _strlen(textbuf.buf);
-  if (text_len != 0) {
+  if (text_len != 0 && pictured) {
+    pedia_picture_text(this,font2,(const char *)&textbuf.buf,x2,y2,content_right - 10,content_bottom);
+  }
+  else if (text_len != 0) {
     yBottom = content_bottom;
     measure = rect_width((RECT *)&content_left);
     SetRect(&text_rect,x2,y2,measure - 10 + x2,yBottom);
@@ -3809,7 +3814,8 @@ void PediaWindow::draw_advance_improvements(GameFont *font2,int advance,int list
         add_link(improvement,x2,y2,2,link_rect.left,link_rect.top,
                            link_rect.right,link_rect.bottom);
       }
-      was_right = in_right_col != 0;
+      was_right = in_right_col != 0 ||
+                  pedia_picture_right(y2,content_right) != (int)content_right;    /* (port) beside a picture: one to a row */
       if (was_right) {
         y2 += row_height;
         x2 = list_x2;
@@ -3871,7 +3877,12 @@ void PediaWindow::draw_advance_units(GameFont *font2,int advance,int related_cou
       SetRect(&link_rect,x2,unit_text_y,text_width + x2 + 5,line_height + unit_text_y);
       add_link(unit_type,x2,unit_text_y,3,link_rect.left,link_rect.top,
                          link_rect.right,link_rect.bottom);
-      if (in_right_col == 0) {
+      if (in_right_col == 0 && pedia_picture_right(y2,content_right) != (int)content_right) {
+        /* (port) beside a picture: one to a row */
+        x2 = list_x2;
+        y2 += related_count < 0xb ? pollution_sprite_block.unit_sprites[unit_type].get_height() : row_height;
+      }
+      else if (in_right_col == 0) {
         measure = rect_width((RECT *)&content_left);
         x2 = measure / 2;
         in_right_col = 1;
@@ -4058,6 +4069,7 @@ void PediaWindow::draw_advance_page()
   set_clip((RECT *)&content_left);
   update_controls();
   fill_background((RECT *)&content_left,2);
+  pedia_picture_reserve(this,(RECT *)&content_left,"tech",pedia_advance_ids[resize_border]);    /* (port) */
   font2 = (GameFont *)((i8 *)&font_size21);
   x2 = content_left;
   row_height = ((GameFont *)((i8 *)&font_size21))->font_cached_height();
@@ -4109,6 +4121,7 @@ void PediaWindow::draw_advance_page()
     if (measure == 0) {
       advance_detail_describe_button.disable();
       __chdir(((i8 *)&game_dirs.home));
+      pedia_picture_place(this);    /* (port) */
       return;
     }
     __chdir(((i8 *)&game_dirs.home));
@@ -4126,6 +4139,7 @@ void PediaWindow::draw_advance_page()
   }
   str_clear((char *)line_buf);
   draw_advance_civ_facts(font2,advance,has_pedia,pedia_file,list_x2,row_height,x2,y2);
+  pedia_picture_place(this);    /* (port) */
   update_describe_button(resize_border);
   set_clip((RECT *)saved_clip);
   wnd_blit_surface_rect((RECT *)&content_left);
@@ -4478,12 +4492,14 @@ void PediaWindow::draw_improvement_page()
   int row_height;
   i8 saved_clip[16];
   GameFont *font2;
+  int pictured;
   
   unused_flag = 0;
   get_clip((RECT *)saved_clip);
   set_clip((RECT *)&content_left);
   update_controls();
   fill_background((RECT *)&content_left,2);
+  pictured = pedia_picture_draw(this,(RECT *)&content_left,"build",pedia_improve_ids[resize_border]);    /* (port) */
   font2 = (GameFont *)((i8 *)&font_size21);
   x2 = content_left + 10;
   content_width2 = rect_width((RECT *)&content_left);
@@ -4554,7 +4570,10 @@ void PediaWindow::draw_improvement_page()
   y2 += row_height * 2;
   load_improvement_text(improvement);
   text_len = _strlen(textbuf.buf);
-  if (text_len != 0) {
+  if (text_len != 0 && pictured) {
+    pedia_picture_text(this,font2,(const char *)&textbuf.buf,x2,y2,content_right - 10,content_bottom);
+  }
+  else if (text_len != 0) {
     yBottom = content_bottom;
     measure = rect_width((RECT *)&content_left);
     SetRect(&text_rect,x2,y2,measure - 10 + x2,yBottom);
@@ -4720,11 +4739,13 @@ void PediaWindow::draw_unit_page()
   int slot_height;
   i8 saved_clip[16];
   GameFont *font2;
+  int pictured;
   
   get_clip((RECT *)saved_clip);
   set_clip((RECT *)&content_left);
   update_controls();
   fill_background((RECT *)&content_left,2);
+  pictured = pedia_picture_draw(this,(RECT *)&content_left,"unit",pedia_unit_ids[resize_border]);    /* (port) */
   font2 = (GameFont *)((i8 *)&font_size21);
   x2 = content_left;
   margin = 10;
@@ -4752,6 +4773,10 @@ void PediaWindow::draw_unit_page()
   x2 = x2 + icon_width + measure + 0x32;
   y2 = pollution_sprite_block.unit_sprites[unit_type].get_height();
   y2 = content_top + y2;
+  if (pictured) {    /* (port) below the unit: the picture has the place beside it */
+    x2 = content_left + margin;
+    y2 = pollution_sprite_block.unit_sprites[unit_type].get_height() * 2 + content_top;
+  }
   text_clear();
   text_append_label(0x79);
   text_append_colon();
@@ -4866,7 +4891,11 @@ void PediaWindow::draw_unit_page()
     measure = pollution_sprite_block.unit_sprites[unit_type].get_height();
     y2 = measure * 2 + content_top + row_height;
     text_len = _strlen(desc_buf);
-    if (text_len != 0) {
+    if (text_len != 0 && pictured) {
+      /* below the picture, beside the figures */
+      pedia_picture_text(this,font2,desc_buf,x2 - 0x14,pedia_picture_bottom(),content_right - margin,content_bottom);
+    }
+    else if (text_len != 0) {
       yBottom = content_bottom;
       measure = rect_width((RECT *)&content_left);
       SetRect(&desc_rect,x2,y2,x2 + measure / 2,yBottom);
