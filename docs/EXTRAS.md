@@ -59,7 +59,7 @@ game starts.
 | `DefaultZoom1` | A new game (or a save without a saved window layout) starts with the map at normal 1:1 zoom, whatever the screen size. |
 | `HotkeyUnderlines` | Off by default: the hotkey letters `RadioHotkeys` gives options are underlined, as in the original's Windows dialogs. Off, the letters still work, only the line under them is not drawn. |
 | `CityBanners` | HD graphics only: a city's name stands on a banner in its owner's two colours, with its size in front, instead of plain text and a separate size box. A city in disorder keeps its marker. |
-| `DimUnseen` | HD graphics only: explored land that none of your units or cities sees now is drawn darker. Off by default (`=1` or Settings turns it on). What stands there, as last seen, is not. Only the drawing changes. |
+| `DimUnseen` | Fog of war, HD graphics only: explored land that none of your units or cities sees now is drawn darker. Off by default (`=1` or Settings turns it on). What stands there, as last seen, is not. Only the drawing changes. |
 
 ## File dialogs
 
@@ -287,8 +287,9 @@ would be left out of the game), the free place farthest from the others is taken
 * The world has room for at least 1000 cities and 8000 units; `CitiesLimit=` and `UnitsLimit=`
   (below) raise it further.
 * Reports with a line for each civilization scroll (the Foreign Minister) or show the first
-  ones: the historians list the best seven, an intelligence report the first eight treaties,
-  wars and alliances first.
+  ones: the historians rank them all and list the first seven the player knows, and always
+  the player's own; an intelligence report lists the first eight treaties, wars and alliances
+  first.
 * A big game's saved games open only in OpenCiv2 (their version number is one the original
   doesn't know). There are no big network or hot-seat games yet, and scenarios
   keep at most seven civilizations.

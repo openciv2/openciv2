@@ -202,7 +202,7 @@ Tastenkürzel unterstreichen
 @@openciv2.extra.CityBanners
 Stadtbanner (HD)
 @@openciv2.extra.DimUnseen
-Land außer Sicht dunkler (HD)
+Nebel des Krieges (HD)
 @@openciv2.colours.title
 Farben und Meldungen
 @@openciv2.colours.intro

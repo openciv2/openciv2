@@ -2017,9 +2017,21 @@ void __cdecl historian_report_show(void)
       }
       category = text_open_section((const char *)&main_frame_wnd_block.game_txt_path,(const char *)&str_historyrank);
       if (category == 0) {
-        for (rank = 1; rank < CIV_BASE; rank++) {  /* (the seven lines there are) */
-          text_read_line(1);
-          crt_strcpy(title_buf,textbuf.buf);
+        /* The seven lines there are, a civilization each.  (OpenCiv2) A big
+           game: they are spread over all the civilizations, each in its true
+           place; listed are the first seven the player knows, and always the
+           player's own (the top seven alone could all be strangers: an empty
+           list). */
+        int alive = 0, titles_read = 0, listed = 0, own_listed = 0;
+        for (civ = 1; civ < CIV_SLOTS; civ++) {
+          alive += (1 << ((byte)civ & 0x1f) & (uint)game.civs_alive) != 0;
+        }
+        for (rank = 1; rank < CIV_SLOTS; rank++) {
+          int title = big_game && alive > 7 ? (rank - 1) * 7 / alive : rank - 1;
+          for (; titles_read <= title && titles_read < 7; titles_read++) {
+            text_read_line(1);
+            crt_strcpy(title_buf,textbuf.buf);
+          }
           civ2 = -1;
           best_score = 0;
           for (civ = 1; civ < CIV_SLOTS; civ++) {
@@ -2031,6 +2043,10 @@ void __cdecl historian_report_show(void)
           }
           if (civ2 < 0) break;
           scores[civ2] = -1;
+          if (big_game && listed >= 7 && human_civ[0] != civ2) {
+            if (own_listed) break;
+            continue;
+          }
           text_clear();
           text_append((const char *)&str_empty_41);
           text_append_int(rank);
@@ -2054,6 +2070,8 @@ void __cdecl historian_report_show(void)
               ((*(byte *)&civs[human_civ[0]].treaties[civ2] & TREATY_CONTACT) != 0)) ||
              (game.difficulty == DIFF_CHIEFTAIN)) {
             dialog2.add_line((const char *)&textbuf.buf,0xffffffff,0xffffffff,0xffffffff,0);
+            listed++;
+            own_listed |= human_civ[0] == civ2;
           }
         }
         dialog2.show_modal(0);

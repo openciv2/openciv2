@@ -208,7 +208,7 @@ Substreki rapidklavojn de elektoj
 @@openciv2.extra.CityBanners
 Urbaj rubandoj (HD)
 @@openciv2.extra.DimUnseen
-Nevidata tero pli malhela (HD)
+Milita nebulo (HD)
 @@openciv2.colours.title
 Koloroj kaj mesaøoj
 @@openciv2.colours.intro

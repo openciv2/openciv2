@@ -205,7 +205,7 @@ Shift στους ειδικούς
 @@openciv2.extra.CityBanners
 Πινακίδες πόλεων (HD)
 @@openciv2.extra.DimUnseen
-Σκοτεινή γη εκτός θέας (HD)
+Ομίχλη πολέμου (HD)
 @@openciv2.colours.title
 Χρώματα και Μηνύματα
 @@openciv2.colours.intro

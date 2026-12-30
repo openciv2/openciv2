@@ -204,7 +204,7 @@ OpenCiv2 對介面的新增功能（源自 FoxAhead 的 CIV2UIA）：您看到�
 @@openciv2.extra.CityBanners
 城市名牌 (HD)
 @@openciv2.extra.DimUnseen
-視野外地形變暗 (HD)
+戰爭迷霧 (HD)
 @@openciv2.colours.title
 色彩與訊息
 @@openciv2.colours.intro

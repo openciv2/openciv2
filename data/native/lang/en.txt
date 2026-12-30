@@ -203,7 +203,7 @@ Underline options' hotkeys
 @@openciv2.extra.CityBanners
 City banners (HD)
 @@openciv2.extra.DimUnseen
-Darker land out of sight (HD)
+Fog of war (HD)
 @@openciv2.colours.title
 Colours and Messages
 @@openciv2.colours.intro

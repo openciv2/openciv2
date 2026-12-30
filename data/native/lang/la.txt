@@ -203,7 +203,7 @@ Claves optionum sublineatae
 @@openciv2.extra.CityBanners
 Tituli urbium (HD)
 @@openciv2.extra.DimUnseen
-Terra non visa obscurior (HD)
+Nebula belli (HD)
 @@openciv2.colours.title
 Colores et Nuntii
 @@openciv2.colours.intro
