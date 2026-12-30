@@ -1,22 +1,29 @@
 {
- "comment": "Freeciv's hand-made maps (GPL-2.0-or-later) converted into the game's premade worlds (.MP) by tools/freeciv_maps.py into data/native/maps: the files at this commit (sha) of Freeciv's repository (repo), each checked against its SHA-256 and size; narrow_water_rivers: the map draws its rivers as sea a square wide (France).",
+ "comment": "Freeciv's hand-made maps (GPL-2.0-or-later) converted into the game's premade worlds (.MP) by tools/freeciv_maps.py into data/native/maps: the files at this commit (sha) of Freeciv's repository (repo), each checked against its SHA-256 and size; narrow_water_rivers: the map draws its rivers as sea a square wide (France); starts: the squares of the converted map where these tribes start, instead of where Freeciv has them (or has none: Babylon and the Celts were left with East Africa).",
  "repo": "https://github.com/freeciv/freeciv",
  "sha": "3773e397f77f625e79024133cd277557c737a07d",
  "maps": {
   "EARTHSM.MP": {
    "path": "data/scenarios/earth-small.sav",
    "sha256": "3c73a7e7301fa5fd5d1b5f7194f0a7e2b13834359a5a6b51a9223de453dcb41a",
-   "size": 55775
+   "size": 55775,
+   "starts": {"Celts": [48, 16]}
   },
   "EARTHMD.MP": {
    "path": "data/scenarios/hagworld.sav",
    "sha256": "146e201ee63c9eee74ff959a60d3722a5d215f7ac402a8ede25edfef52dc7950",
-   "size": 87024
+   "size": 87024,
+   "starts": {"Romans": [89, 21], "Babylonians": [104, 26], "Germans": [93, 17], "Egyptians": [97, 29], "Americans": [48, 22],
+              "Greeks": [93, 23], "Indians": [122, 30], "Russians": [102, 16], "Zulus": [99, 53], "French": [85, 19],
+              "Aztecs": [39, 33], "Chinese": [135, 25], "English": [81, 17], "Mongols": [134, 18], "Celts": [83, 13],
+              "Japanese": [149, 25], "Vikings": [87, 13], "Spanish": [82, 22], "Persians": [110, 28], "Carthaginians": [85, 25],
+              "Sioux": [36, 22]}
   },
   "EARTHLG.MP": {
    "path": "data/scenarios/earth-large.sav",
    "sha256": "776eb4501341c48d17d2dba9ff6ddd3061dfd35c5d4c929cf3e63574001a6d0e",
-   "size": 165694
+   "size": 165694,
+   "starts": {"Babylonians": [113, 43]}
   },
   "EUROPE.MP": {
    "path": "data/scenarios/europe.sav",

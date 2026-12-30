@@ -28,7 +28,8 @@ each tribe (RULES.TXT's @LEADERS order) takes the first unused one naming one
 of its peoples (TRIBES below), on the nearest land square; the tribes left
 over take the positions left, those naming no nation first (a region's map
 names its own peoples: Castile, Brittany); tribes still without one start
-where the game chooses.
+where the game chooses.  The pin's "starts" (a map's, by tribe: squares of the
+converted map) come before all of these.
 
 Built (python3 tools/freeciv_maps.py --build, which make own-assets runs,
 so every build that packs or runs with OpenCiv2's assets): the maps pinned in
@@ -254,8 +255,17 @@ def convert(sav, tiles):
             return True
         return False
 
+    for name, (x, y) in sav.get('homes', {}).items():
+        t = [n for n, _ in TRIBES].index(name)
+        if (x ^ y) & 1 or not (0 <= x < W and 3 <= y < h - 3) or out[y][x >> 1] & 0xf == OCEAN or (x, y) in used:
+            sys.exit('freeciv_maps: %s: the %s cannot start at %d,%d (at sea, or taken)' % (sav['name'], name, x, y))
+        used.add((x, y))
+        sx_list[t], sy_list[t] = x, y
+
     taken = set()
     for t, (_, peoples) in enumerate(TRIBES):
+        if sx_list[t] >= 0:
+            continue
         for people in peoples:
             k = next((k for k, s in enumerate(starts) if k not in taken and people in s[2]), None)
             if k is not None:
@@ -355,6 +365,7 @@ def ensure(force=False, dest=MAPS):
         sav = parse_sav(fetch(pin, f))
         if f.get('narrow_water_rivers'):
             narrow_water_rivers(sav)
+        sav['homes'] = f.get('starts', {})
         data, out, w, h, starts = convert(sav, min(10000, sav['xs'] * sav['ys']))
         with open(os.path.join(dest, name), 'wb') as o:
             o.write(data)
