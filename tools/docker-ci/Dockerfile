@@ -8,6 +8,11 @@
 # (UID: the user's, so that what it writes in the checkout is the user's)
 FROM debian:bookworm
 ENV DEBIAN_FRONTEND=noninteractive
+# linux-libc-dev from the release itself, not bookworm-security: there a new
+# version comes for amd64 some time before i386's, and until then the two
+# (the same version or neither) cannot be installed together.
+RUN printf 'Package: linux-libc-dev:any\nPin: release n=bookworm\nPin-Priority: 990\n' \
+      > /etc/apt/preferences.d/linux-libc-dev
 RUN dpkg --add-architecture i386 && apt-get update && apt-get install -y --no-install-recommends \
       gcc g++ make python3 python3-pil python3-numpy gcc-multilib g++-multilib \
       libsdl2-dev libsdl2-dev:i386 ca-certificates curl file procps fonts-liberation2 \
