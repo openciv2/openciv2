@@ -1,0 +1,21 @@
+video civ2\video\opening.avi
+sound 107 0 1
+sound 106 0 0
+sound -107 0 0
+sound -108 0 0
+sound 106 0 0
+sound 106 0 0
+sound -107 0 0
+sound -108 0 0
+music play 11 t=31649
+music stop 11 t=36524
+video civ2\video\council0.avi
+music play 12 t=39644
+sound 74 1 0
+music stop 12 t=42733
+video civ2\video\wonder05.avi
+music play 5 t=46862
+sound 74 1 0
+music stop 5 t=49945
+video civ2\kings\hrldZUL.avi
+sound 86 1 0

@@ -120,6 +120,8 @@ EXTRAS_C int bot_city_notice(int city);
    on (the Civilopedia on an advance, a wonder's movie, the throne room)
    not opened */
 EXTRAS_C int bot_playing(void);
+EXTRAS_C int council_available(void);    /* src/game/scenario_files.cpp */
+EXTRAS_C int scenario_throne_room(void);
 /* src/game/start.cpp: a game started without its menus (CIV2_START=new,
    hotseat or load:FILE, the command line's --new, --hotseat, --load=FILE).  start_main_menu_choice:
    the main menu's choice (game_main_menu_loop), -1 to show it;

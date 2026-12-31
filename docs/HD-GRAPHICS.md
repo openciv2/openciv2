@@ -78,7 +78,9 @@ With HD graphics on there is no High Council: the Advisors menu has no *Consult 
 (`menu_build_main`, src/auto/window_menu.cpp), `council_show` does nothing (the menu's command, the
 map's key for it), and the game option's offer every 50 turns (`COUNCILTIME`) is not made, its
 `rand()` calls still made.  The council is made of the CD's videos (`Video\COUNCILn.AVI`), which
-OpenCiv2 does not replace; with Classic graphics it is the original's as ever.
+OpenCiv2 does not replace; with Classic graphics it is the original's as ever.  A scenario that
+brings its own council videos has its High Council with HD graphics too (`council_available`,
+src/game/scenario_files.cpp).
 
 In the browser version: HD graphics by default too, *Classic graphics* unticked in the game's
 Settings (the page loads the art from its site), or `?hd=N` in the address ([BROWSER.md](BROWSER.md#hd-graphics)).

@@ -142,6 +142,23 @@ async function main() {
                 await shot(String(i).padStart(2, '0'));
                 await key('Enter', 13);
             }
+            // Advisors, its second item: the High Council, there with HD graphics
+            // only if the scenario brings its videos
+            const click = async (x, y) => {
+                for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'])
+                    await send('Input.dispatchMouseEvent', {type, x, y, button: type === 'mouseMoved' ? 'none' : 'left',
+                                                            clickCount: type === 'mouseMoved' ? 0 : 1});
+            };
+            await click(206, 10);
+            await sleep(1000);
+            await shot('16-advisors');
+            await click(250, 48);
+            for (let i = 17; i < 22; i++) {
+                await sleep(i === 17 ? 2500 : 600);
+                if (i === 18)
+                    await click(315, 395);      // the military advisor speaks
+                await shot(i + '-council');
+            }
             log('music decoded: ' + JSON.stringify(await evaluate('window.civ2Decoded')));
             log('memory: ' + Math.round((await evaluate('performance.memory.usedJSHeapSize')) / 1e6) + ' MB of the page\'s heap');
         }

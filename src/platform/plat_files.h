@@ -22,7 +22,7 @@ void plat_host_path(const char *win, char *host, size_t n, int for_create);
    the game's (src/game/scenario_files.cpp). */
 extern const char *(*plat_scenario_dir)(void);
 /* The scenario's own file for the game folder's rel ("VIDEO\\OPENING.AVI"),
-   in its folder or that folder's 1EXTRA_FILES: 1, its host path in host. */
+   in its folder or that folder's (1)EXTRA_FILES: 1, its host path in host. */
 int plat_scenario_file(const char *rel, char *host, size_t n);
 /* Whether the scenario has a picture library (module, "mk.dll") of its own
    with the picture id. */

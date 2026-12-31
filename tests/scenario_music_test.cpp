@@ -42,7 +42,7 @@ static int host_file_ready(const char *) { return 1; }
 static void plat_host_path(const char *win, char *host, size_t n, int) { snprintf(host, n, "%s", win); }
 static int plat_scenario_file(const char *rel, char *host, size_t n)
 {
-    for (const char *sub : {"\\", "\\1EXTRA_FILES\\"}) {
+    for (const char *sub : {"\\", "\\1EXTRA_FILES\\", "\\EXTRA_FILES\\"}) {
         std::string path = scenario + sub + rel;
         if (files.count(path)) {
             snprintf(host, n, "%s", path.c_str());
@@ -122,6 +122,7 @@ int main()
     assert(play("E", {{"l.m3u", "Music\\a.mid\n"}, {"Music\\a.mid", ""}, {"Music\\a.mp3", ""}}, 1) == "Music\\a.mp3|");
     // 1EXTRA_FILES
     assert(play("F", {{"1EXTRA_FILES\\Music\\a.mp3", ""}}, 1) == "1EXTRA_FILES\\Music\\a.mp3|");
+    assert(play("G", {{"EXTRA_FILES\\Music\\a.mp3", ""}}, 1) == "EXTRA_FILES\\Music\\a.mp3|");
     scenario.clear();
     assert(!plat_scenario_tune(host, sizeof host) && !tunes.count); // (no longer played)
     printf("a scenario's own music: passed\n");

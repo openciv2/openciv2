@@ -1,7 +1,7 @@
 // A scenario of the player's, chosen as its folder (the page's Add a
 // scenario), into the game's Scenario folder in the browser's storage: the
 // scenario's files stay together there, those its author made to be copied
-// over the game's (1EXTRA_FILES) too, which the game reads from there while
+// over the game's (1EXTRA_FILES, EXTRA_FILES) too, which the game reads from there while
 // the scenario is played (docs/EXTRAS.md, src/platform/files.c).
 
 const slash = (p) => p.lastIndexOf('/');

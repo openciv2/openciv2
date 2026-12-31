@@ -298,7 +298,7 @@ the desktop version.
 a `.zip` or `.7z` first; a folder with several scenarios' folders in it adds them all). It is kept in
 the browser's storage, in the game's `Scenario` folder, and found there by the main menu's *Begin
 Scenario*. Its pictures, videos and music are its own while it is played, the files its author made
-to be copied over the game's (`1EXTRA_FILES`) too
+to be copied over the game's (`1EXTRA_FILES`, `EXTRA_FILES`) too
 ([EXTRAS.md](EXTRAS.md#a-scenarios-own-pictures-videos-and-music)); the game's files stay as they are.
 Files the game does not read (`.pdf`, `.jpg`, MIDI) are left out. Adding the folder
 again replaces its files; *Export saves* takes the games you saved in it, not the scenario.

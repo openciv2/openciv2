@@ -1185,10 +1185,6 @@ void __cdecl menu_build_main(void)
     else if (menu_rows[row].cmd == 0) {
       ((GameMenu *)((i8 *)&main_menu_block.main_menu))->add_item(menu_rows[row].menu,0,0,0);
     }
-    else if (menu_rows[row].cmd == CMD_HIGH_COUNCIL && hd_art) {
-      /* (port) HD graphics: no High Council (without the CD's videos it
-         would not open; council_show does nothing) */
-    }
     else if (lang_has(menu_rows[row].key) != 0) {
       ((GameMenu *)((i8 *)&main_menu_block.main_menu))->add_item(menu_rows[row].menu,menu_rows[row].cmd,
                     lang_text(menu_rows[row].key),menu_rows[row].room);
@@ -1244,6 +1240,7 @@ void __cdecl menu_build_main(void)
   }
   ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_menu_enabled(8,editor_disabled);
   ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_enabled(CMD_SCENARIO_FLAG,(game.multiplayer != '\0'));
+  ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_hidden(CMD_HIGH_COUNCIL,!council_available());
   ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_hidden(0x441,1);
   ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_hidden(0x413,1);
   ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_hidden(0x442,1);
@@ -1608,6 +1605,8 @@ void __cdecl menu_update_states(void)
   
   ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_enabled(CMD_SPACESHIPS,game.rules & RULE_BLOODLUST);
   menu_update_multiplayer_items();
+  /* (port) HD graphics: only with a scenario's own council videos */
+  ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_hidden(CMD_HIGH_COUNCIL,!council_available());
   ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_enabled(CMD_VIEW_PIECES,(moving_units_mode == 0));
   ((GameMenu *)((i8 *)&main_menu_block.main_menu))->set_item_enabled(CMD_MOVE_PIECES,(moving_units_mode == 1));
   if ((((game.game_flags & GAME_SCENARIO) == 0) || ((scenario.flags[0] & 0x10) == 0)) &&

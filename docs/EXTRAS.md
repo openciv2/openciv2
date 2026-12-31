@@ -265,13 +265,18 @@ its folder) is played, so nothing need be copied and the game's own files stay a
 each file the game looks
 
 1. in the scenario's folder, under the path it has in the game's (`VIDEO\OPENING.AVI`),
-2. in the folder `1EXTRA_FILES` in the scenario's, where some authors keep these files,
+2. in the folder `1EXTRA_FILES` or `EXTRA_FILES` in the scenario's, where some authors keep these
+   files,
 3. in the game's folder, as ever.
 
 * A picture library gives only the pictures it has; the others are the game's. Libraries are read
   as files of pictures on every system, the browser too; no program code in them is ever run.
 * A wonder's movie (`VIDEO\WONDERnn.AVI`) is shown in a scenario where the scenario has its own; the
   original shows none in scenarios.
+* The High Council (`VIDEO\COUNCILn.AVI`) opens with HD graphics too in a scenario that brings its
+  own; with the game's own videos alone it stays Classic's.
+* The throne room is improved in a scenario that brings its own (`Pv.dll`); the original has none in
+  scenarios.
 * Music: MP3, Ogg Vorbis (`.ogg`) and `.wav` files under any names, one after another in the place of
   the game's background music: those of the scenario's playlist (`.m3u` or `.wpl`, in its folder or
   in `MUSIC`), in its order, else all in `MUSIC` in the order of their names. A file named
@@ -280,8 +285,11 @@ each file the game looks
 * With HD graphics the scenario's own pictures, videos and technology icons (those of its
   `ICONS.GIF`) are kept; OpenCiv2's art is drawn only for what the scenario leaves as the game has it.
 
-The main menu is shown before a scenario is chosen, so it stays the game's own.
-(`src/platform/files.c`: `plat_scenario_file`; `src/platform/resources.c`: `scenario_module`.) In the
+The main menu is shown before a scenario is chosen, so it stays the game's own. GIFs must not be
+interlaced: the game does not read those.
+(`src/platform/files.c`: `plat_scenario_file`; `src/platform/resources.c`: `scenario_module`; tests:
+`harness/extras/x-scenario.txt` and `harness/media/m-scenario.txt`, a scenario made up by
+`harness/made_scenario.py`, `tests/game_files_test.cpp`, `tests/scenario_music_test.cpp`.) In the
 browser: [BROWSER.md](BROWSER.md#adding-a-scenario).
 
 ## Large pictures in the Civilopedia

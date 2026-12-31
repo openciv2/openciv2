@@ -2993,7 +2993,7 @@ void __cdecl civ_check_throne_room_upgrade(void)
   if (bot_playing()) {
     return;  /* (port) a bot plays: no window to wait on (docs/BOTS.md) */
   }
-  if (((game.game_flags & GAME_SCENARIO) == 0) && (game.multiplayer != 1)) {
+  if (((game.game_flags & GAME_SCENARIO) == 0 || scenario_throne_room()) && (game.multiplayer != 1)) {
     has_palace = false;
     for (city = 0; city < game.num_cities; city++) {
       if (((cities[city].id != 0) && (cities[city].owner == civ)) &&

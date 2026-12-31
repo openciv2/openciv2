@@ -1688,6 +1688,13 @@ void hd_sprite_bind(const void *s, unsigned handle, const char *key, int opaque_
     }
 }
 
+/* Whether the sprite is drawn as a picture of the pack. */
+int hd_sprite_known(const void *s, unsigned handle)
+{
+    Spr *p;
+    return hd_on && (p = lookup(s, handle)) && p->id;
+}
+
 void hd_sprite_opaque(const void *s, unsigned handle)
 {
     Spr *p;

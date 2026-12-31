@@ -183,7 +183,8 @@ static void tunes_of_folder(const char *dir, const char *sub, int lists)
    none of its own (or no scenario is played). */
 int plat_scenario_tune(char *host, size_t n)
 {
-    static const char *const lists[] = {"", "Music\\", "1EXTRA_FILES\\", "1EXTRA_FILES\\Music\\"};
+    static const char *const lists[] = {"", "Music\\", "1EXTRA_FILES\\", "1EXTRA_FILES\\Music\\",
+                                        "EXTRA_FILES\\", "EXTRA_FILES\\Music\\"};
     const char *dir = plat_scenario_dir ? plat_scenario_dir() : NULL;
     int i;
     if (strcmp(tunes.of, dir ? dir : "")) {
@@ -191,9 +192,9 @@ int plat_scenario_tune(char *host, size_t n)
             free(tunes.file[--tunes.count]);
         tunes.next = 0;
         snprintf(tunes.of, sizeof tunes.of, "%s", dir ? dir : "");
-        for (i = 0; dir && i < 4 && !tunes.count; i++)
+        for (i = 0; dir && i < 6 && !tunes.count; i++)
             tunes_of_folder(dir, lists[i], 1);
-        for (i = 1; dir && i < 4 && !tunes.count; i += 2)
+        for (i = 1; dir && i < 6 && !tunes.count; i += 2)
             tunes_of_folder(dir, lists[i], 0);
         if (tunes.count)
             plat_log("cdaudio: the scenario's own music, %d tunes\n", tunes.count);

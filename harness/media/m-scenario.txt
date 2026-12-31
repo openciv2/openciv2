@@ -1,0 +1,40 @@
+# Media test (make test-media): a scenario's own videos (docs/EXTRAS.md;
+# harness/made_scenario.py: each another of the game's): the High Council,
+# which opens with HD graphics too in a scenario that brings its own, from the
+# Advisors menu; a wonder's movie, which the original shows in no scenario;
+# a herald.
+# test: CIV2_TEST_SCENARIO=1
+# test hd: CIV2_TEST_SCENARIO=1 CIV2_TEST_HD=2
+wait 3000
+click 20 400                # ends the opening video (HD: none, a click on the menu's backdrop)
+wait 5000
+key Down Down Down      # Begin Scenario
+wait 500
+file Scenario\Made\MADE.SCN
+key Return
+wait 10000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+wait 2000
+call menu_command 4e2803 0 1280             # Consult High Council
+wait 3000
+shot s1-council
+click 299 364              # Cancel
+wait 3000
+shot s2-after
+call wonder_show_movie 4bb8e0 5
+wait 4000
+shot s3-wonder
+key Escape
+wait 3000
+call diplo_ai_meet_player 460129 1 2 -1 -1 1
+wait 4000
+shot s4-herald

@@ -21,7 +21,18 @@ static int brightness(void *bits, int index)
     return (int)(((c >> 16) & 255) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114) / 1000;
 }
 
-enum { BLACK = 10, WHITE = 41 };
+/* The game's black and white; where a scenario's own colours have another
+   there, its darkest or brightest (the first of them). */
+static int text_colour(void *bits, int white)
+{
+    int i, best = white ? 41 : 10;
+    if (white ? brightness(bits, best) >= 180 : brightness(bits, best) <= 60)
+        return best;
+    for (i = 10; i < 246; i++)
+        if (white ? brightness(bits, i) > brightness(bits, best) : brightness(bits, i) < brightness(bits, best))
+            best = i;
+    return best;
+}
 
 /* The city's banner, its middle at x, its top at y (MapView::draw_city_names,
    whose font is chosen).  The size's box has room for two digits always: a
@@ -42,14 +53,14 @@ void map_draw_city_banner(MapView *view, int city, int x, int y)
     snprintf(size, sizeof size, "%d", own ? c->size : (int)(i8)c->revealed_size[*(i8 *)&human_civ]);
     n = font->text_width(size);
     SetRect(&r, left - 1, y - 1, left + w + 1, y + h + 1);
-    gfx_fill_rect(view, &r, BLACK);
+    gfx_fill_rect(view, &r, text_colour(bits, 0));
     SetRect(&r, left, y, left + sw, y + h);
     gfx_fill_rect(view, &r, dark);
     SetRect(&r, left + sw + 1, y, left + w, y + h);
     gfx_fill_rect(view, &r, light);
-    text_set_colors(brightness(bits, dark) > 140 ? BLACK : WHITE, 0xffffffff, 0xffffffff, 0xffffffff);
+    text_set_colors(text_colour(bits, brightness(bits, dark) <= 140), 0xffffffff, 0xffffffff, 0xffffffff);
     text_draw_shadowed(view, size, left + (sw - n) / 2, y + 1);
-    text_set_colors(brightness(bits, light) > 110 ? BLACK : WHITE, 0xffffffff, 0xffffffff, 0xffffffff);
+    text_set_colors(text_colour(bits, brightness(bits, light) <= 110), 0xffffffff, 0xffffffff, 0xffffffff);
     text_draw_shadowed(view, c->name, left + sw + 1 + pad, y + 1);
 }
 

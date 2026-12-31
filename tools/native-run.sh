@@ -37,6 +37,8 @@ done
 [ -f /work/harness/CIV.INI ] && cp /work/harness/CIV.INI /tmp/g/
 # CIV2_TEST_PICTURES=1: large Civilopedia pictures, made up (harness/pictures.py)
 [ -z "$CIV2_TEST_PICTURES" ] || python3 /work/harness/pictures.py /tmp/g
+# CIV2_TEST_SCENARIO=1: a scenario with files of its own (harness/made_scenario.py)
+[ -z "$CIV2_TEST_SCENARIO" ] || python3 /work/harness/made_scenario.py /tmp/g || exit 1
 mkdir -p "$out"
 cd /tmp/g
 exe=${EXE:-civ2}

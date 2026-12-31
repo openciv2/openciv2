@@ -17,7 +17,7 @@ void hd_bind_terrain(void)
 {
     Sprite *s;
     char key[32];
-    int t, q, i;
+    int t, q, i, own;
     /* the base diamonds tile the map: drawn opaque inside, nothing outside */
     for (t = 0; t < TERRAIN_COUNT; t++) {
         s = (Sprite *)&terrain_base_sprites_block.terrain_base_sprites + t;
@@ -29,6 +29,11 @@ void hd_bind_terrain(void)
         s = (Sprite *)&tutorial_icon_sprite_block.coast_quarter_sprites + i;
         hd_sprite_opaque(s, s->data_handle);
     }
+    /* a scenario's own terrain, drawn as it is: its blends the game's too */
+    for (t = own = 0; t < TERRAIN_COUNT; t++) {
+        s = (Sprite *)&terrain_base_sprites_block.terrain_base_sprites + t;
+        own += !hd_sprite_known(s, s->data_handle);
+    }
     /* the blends of each terrain (11: unexplored, 12: none) into its
        neighbours, by quarter: made from the dither mask, after the 13 x 4
        sprites from terrain_dither_sprites on (unexplored_dither_sprites
@@ -39,7 +44,10 @@ void hd_bind_terrain(void)
         for (q = 0; q < 4; q++) {
             s = (Sprite *)&map_cursor_sprite_block.terrain_dither_sprites + t * 4 + q;
             snprintf(key, sizeof key, "dither/%d/%d", t, q);
-            hd_sprite_bind(s, s->data_handle, key, 3 + q);
+            if (own == TERRAIN_COUNT)
+                hd_sprite_forget(s);
+            else
+                hd_sprite_bind(s, s->data_handle, key, 3 + q);
         }
 }
 

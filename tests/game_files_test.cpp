@@ -223,12 +223,13 @@ int main() {
     // a scenario's own files (docs/EXTRAS.md): videos, sounds, music and pictures in its folder
     // or its 1EXTRA_FILES, while it is played
     for (const char *d : {"/orig/Scenario/Rome/1EXTRA_FILES", "/orig/Scenario/Rome/1EXTRA_FILES/VIDEO",
-                          "/orig/Scenario/Rome/VIDEO", "/orig/Video"})
+                          "/orig/Scenario/Rome/VIDEO", "/orig/Video",
+                          "/orig/Scenario/Rome/EXTRA_FILES"})
         assert(mkdir((base + d).c_str(), 0777) == 0);
     for (const char *f : {"/orig/Video/A.AVI", "/orig/Video/B.AVI", "/orig/Video/C.AVI", "/orig/CITY.GIF",
                           "/orig/Scenario/Rome/VIDEO/A.AVI", "/orig/Scenario/Rome/1EXTRA_FILES/VIDEO/A.AVI",
                           "/orig/Scenario/Rome/1EXTRA_FILES/VIDEO/B.AVI", "/orig/Scenario/Rome/1EXTRA_FILES/CITY.GIF",
-                          "/orig/Scenario/Rome/1EXTRA_FILES/RULES.TXT"})
+                          "/orig/Scenario/Rome/1EXTRA_FILES/RULES.TXT", "/orig/Scenario/Rome/EXTRA_FILES/LOSER.AVI"})
         put(f, "x");
     assert(host("Video\\A.AVI", 0) == "/orig/Video/A.AVI");
     plat_scenario_dir = [] { return "Scenario\\Rome"; };
@@ -236,6 +237,7 @@ int main() {
     assert(host("Video\\B.AVI", 0) == "/orig/Scenario/Rome/1EXTRA_FILES/VIDEO/B.AVI");
     assert(host("Video\\C.AVI", 0) == "/orig/Video/C.AVI");
     assert(host("CITY.GIF", 0) == "/orig/Scenario/Rome/1EXTRA_FILES/CITY.GIF");
+    assert(host("LOSER.AVI", 0) == "/orig/Scenario/Rome/EXTRA_FILES/LOSER.AVI");
     assert(host("CITY.GIF", 1) == "/game/CITY.GIF");            // (written: the game's)
     assert(host("RULES.TXT", 0) == "/game/RULES.TXT");          // (its texts: the game's own way)
     assert(host("Scenario\\Rome\\ROME.SCN", 0) == "/game/Scenario/Rome/ROME.SCN");

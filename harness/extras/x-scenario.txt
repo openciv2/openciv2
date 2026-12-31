@@ -1,0 +1,68 @@
+# A scenario with files of its own (docs/EXTRAS.md; harness/made_scenario.py:
+# the game's, its libraries' pictures and CITY.GIF upside down, its terrain
+# dotted), begun from its folder: they are shown, with HD graphics too, which
+# keep a scenario's own art (its terrain's edges the game's); a large
+# Civilopedia picture from its Pictures; and its throne room.
+# test: CIV2_TEST_SCENARIO=1 CIV2_TEST_FULL=1024x768
+# test hd: CIV2_TEST_SCENARIO=1 CIV2_TEST_HD=2 CIV2_TEST_FULL=1024x768
+wait 8000
+key Down Down Down      # Begin Scenario
+wait 500
+file Scenario\Made\MADE.SCN
+key Return
+wait 10000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+key Return
+wait 3000
+wait 12000
+key Return
+wait 30000                  # (keys go unseen until the turn has begun)
+shot 01-map
+key F1
+wait 5000
+key Escape
+wait 5000
+key F1
+wait 5000
+key Escape
+wait 5000
+mousemove 132 121
+wait 300
+click 132 121               # Rome
+wait 5000
+shot 02-city                # CITY.GIF
+call cityview_open 454260 0                 # cv.dll
+wait 6000
+shot 03-view
+key Escape
+wait 3000
+key Escape
+wait 3000
+call menu_command 4e2803 0 2305             # the Civilopedia's technologies
+wait 5000
+key Home
+wait 1000
+key Down Down Down Down Down                # Automobile
+wait 2000
+mousemove 303 549
+wait 300
+click 303 549               # Info
+wait 5000
+shot 04-pedia               # Pictures
+key Escape
+wait 5000
+call menu_command 4e2803 0 1281             # City Status: its backdrop (tiles.dll)
+wait 5000
+shot 05-report
+key Escape
+wait 5000
+call throneroom_show_upgrade 44cc80 1       # pv.dll
+wait 8000
+shot 06-throne

@@ -229,14 +229,14 @@ static void synth_path(char *host, size_t n)
 
 /* A scenario's own files (docs/EXTRAS.md).  Scenario authors give files to
    be copied over the game's (its picture libraries, VIDEO, KINGS, LOSER.AVI,
-   City.gif ...) in a folder 1EXTRA_FILES in the scenario's; here they are
+   City.gif ...) in a folder 1EXTRA_FILES (or EXTRA_FILES) in the scenario's; here they are
    read from there, or from the scenario's folder itself, while it is
    played, and the game's stay as they are. */
 const char *(*plat_scenario_dir)(void);
 
 int plat_scenario_file(const char *rel, char *host, size_t n)
 {
-    static const char *const sub[2] = {"", "1EXTRA_FILES\\"};
+    static const char *const sub[3] = {"", "1EXTRA_FILES\\", "EXTRA_FILES\\"};
     static int busy;            /* (plat_host_path asks here again) */
     const char *dir = plat_scenario_dir && !busy ? plat_scenario_dir() : NULL;
     char win[1400], path[1200];
@@ -245,7 +245,7 @@ int plat_scenario_file(const char *rel, char *host, size_t n)
     if (!dir)
         return 0;
     busy = 1;
-    for (i = 0; i < 2 && !found; i++) {
+    for (i = 0; i < 3 && !found; i++) {
         snprintf(win, sizeof win, "%s\\%s%s", dir, sub[i], rel);
         plat_host_path(win, path, sizeof path, 0);
         found = stat(path, &st) == 0 && S_ISREG(st.st_mode);
