@@ -166,7 +166,7 @@ int extras_test_autoplay(int civ)
         exit(0);            /* (the test's turns played) */
     }
     /* turn, the strongest civ, the human players; each civ: cities, their
-       sizes, units, units lost, war (W) or peace (P) with each other civ
+       sizes, units, units lost, advances, war (W) or peace (P) with each other civ
        and its attitude to it */
     plat_log("ai-test turn %d year %d leader %d humans %02x\n", game.turn, game.year, game.civ_by_rank[CIV_SLOTS - 1],
              (unsigned)game.human_players);
@@ -183,8 +183,8 @@ int extras_test_autoplay(int civ)
             p += sprintf(p, " %c%d", t == c ? '-' : (civs[c].treaties[t] & TREATY_WAR) ? 'W' :
                          (civs[c].treaties[t] & TREATY_PEACE) ? 'P' : (civs[c].treaties[t] & TREATY_CEASEFIRE) ? 'C' : '.',
                          civs[c].attitude[t]);
-        plat_log("ai-test civ %d cities %d size %d units %d lost %d rel%s\n", c, civs[c].num_cities,
-                 civs[c].total_city_size, units, lost, rel);
+        plat_log("ai-test civ %d cities %d size %d units %d lost %d advances %d rel%s\n", c, civs[c].num_cities,
+                 civs[c].total_city_size, units, lost, civs[c].num_advances, rel);
     }
     return 1;
 }
@@ -250,7 +250,7 @@ void extras_load(void)
    their numbers in docs/BUGS.md. */
 const unsigned char fixes_switchable[] = {2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23,
                                           24, 25, 28, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
-                                          53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 0};
+                                          53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 65, 0};
 
 /* plat_fixes: FixBugs= (Settings' "Fix the original game's bugs",
    on by default) for each, unless its own Fix.B<n>= says otherwise.  In a
@@ -260,7 +260,7 @@ void fixes_load(void)
 {
     char key[16];
     int all, on, i;
-    plat_fixes = 0;
+    plat_fixes[0] = plat_fixes[1] = 0;
     if (!plat_fixes_allowed)
         return;
     all = extras_setting("FixBugs", 1) != 0;
@@ -268,7 +268,7 @@ void fixes_load(void)
         snprintf(key, sizeof key, "Fix.B%d", fixes_switchable[i]);
         on = extras_setting(key, all) != 0;
         if (on)
-            plat_fixes |= (uint64_t)1 << fixes_switchable[i];
+            plat_fixes[fixes_switchable[i] >> 6] |= (uint64_t)1 << (fixes_switchable[i] & 63);
         if (on != all && !plat_replay)
             plat_log("bug fixes %s, but B%d (%s=%d)\n", all ? "on" : "off", fixes_switchable[i], key, on);
     }

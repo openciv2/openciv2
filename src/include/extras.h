@@ -160,7 +160,7 @@ EXTRAS_C int ai_fix(int n, int civ);
    at start, and as the Settings change them */
 EXTRAS_C void fixes_load(void);
 EXTRAS_C int plat_fixes_allowed;
-EXTRAS_C uint64_t plat_fixes;
+EXTRAS_C uint64_t plat_fixes[2];
 /* the fixes that can be switched off, by number, ending with 0 */
 EXTRAS_C const unsigned char fixes_switchable[];
 /* an earlier version's Mode=Classic in CIV.INI as the choices of now (at

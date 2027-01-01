@@ -219,7 +219,7 @@ holds a hash of each screenshot's pixels and of the `rand()` trace, `NAME.rand.g
   rules for human players are played; the pop-ups and the throne room are off, as in the
   original's autoplay (which only network games have), and the game ends after its N turns.  At
   each of its turns the log (`hook.log`) has `ai-test` lines: the turn, the strongest
-  civilization, and each civilization's cities, citizens, units, units lost, treaties and
+  civilization, and each civilization's cities, citizens, units, units lost, advances, treaties and
   attitudes.  Played over the same seeds with a fix off and on (`CIV2_TEST_FIXES=1`,
   `CIV2_TEST_SETTINGS=Fix.B45=0`), it measures what the fix changes (docs/BUGS.md, B43 to B50).
 * `CIV2_TEST_TIMERS=1` in a replay queues one message per timer at most, as in play: a long game

@@ -1326,7 +1326,11 @@ void __cdecl mapgen_place_rivers(void)
           }
           tile = (byte *)tile_at(x,y);
           if (((*tile & 0xf) == 3) && (equator_dist < (map.height * 3) / 10)) {
-            _rand();
+            /* B65: the original draws the number and changes nothing */
+            rnd = _rand();
+            if (bugfix_state(65) && 4 < (int)rnd % 10) {
+              *tile = *tile & 0xf0 | TERRAIN_JUNGLE;
+            }
           }
         }
       }

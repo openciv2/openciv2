@@ -53,6 +53,7 @@ static struct {
 
 static uint64_t plat_fixes;
 static inline int bugfix_state(int n) { return (int)((plat_fixes >> n) & 1) && game.multiplayer < 3; }
+static uint best_human_civ() { return game.best_human_rank; }     // (B63: key_civ_test.cpp)
 
 static uint64_t buildings[8];                   // a city's improvements, a bit each
 static int launched;                            // the civilization that launched its spaceship

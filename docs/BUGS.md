@@ -92,6 +92,8 @@ match anyway, or a crash. A **state** fix stays off in network games whatever it
 | `Fix.B60` | state | [An AI city does not count its settlers without a home](#b60-an-ai-city-does-not-count-its-settlers-without-a-home) |
 | `Fix.B61` | state | [An AI reads the wrong civilization's treaty and wrongs](#b61-an-ai-reads-the-wrong-civilizations-treaty-and-wrongs) |
 | `Fix.B62` | state | [An AI takes no account of another AI's spaceship on its way](#b62-an-ai-takes-no-account-of-another-ais-spaceship-on-its-way) |
+| `Fix.B63` | state | [Research costs and the AI's governments look at the wrong leading player ("Key Civ")](#b63-research-costs-and-the-ais-governments-look-at-the-wrong-leading-player-key-civ) |
+| `Fix.B65` | state | [Forests at a river's source do not become jungle](#b65-forests-at-a-rivers-source-do-not-become-jungle) |
 
 An earlier version's `Mode=Classic` (Settings' Mode page, now gone) becomes `FixBugs=0`
 at the next start, with Classic graphics and the additions off ([EXTRAS.md](EXTRAS.md#what-classic-mode-was)).
@@ -106,10 +108,10 @@ goes wrong, the source, and the proposed fix. **Saves** says whether the fix cou
 is saved or break loading the original's saves.
 
 Status of the list: 65 bugs. Fixed unless switched off ([above](#switching-the-fixes)): B2, B3, B4, B6, B7, B9 to B20, B22 (in part),
-B23 to B25, B28, B32 to B38, and B40 to B62. Fixed in every mode: B1 (our build reads the original's usual
+B23 to B25, B28, B32 to B38, B40 to B63, and B65. Fixed in every mode: B1 (our build reads the original's usual
 value), B8 (a memory error), and B21, B22 (in part), B26, B27 and B29 to B31, where the original
 reads its stack and our build would read another value, so the original's behaviour could not
-be matched anyway, and B39 (the same result wherever the original's worked). Not fixed: B5 (dead code, no effect), and B63 to B65 (they would change the balance of every game, or its map). Memory errors already fixed in every mode, and
+be matched anyway, and B39 (the same result wherever the original's worked). Not fixed: B5 (dead code, no effect), and B64 (armies' weight in the ranking was never settled). Memory errors already fixed in every mode, and
 stale reads of locals that are not bugs, are listed separately. Reports traced
 to code that has no bug are under "Checked, not bugs in MGE". Hot-seat games are not network
 games: the state fixes are on there (MGE has no play by e-mail: docs/STATUS.md).
@@ -301,12 +303,9 @@ games: the state fixes are on there (MGE has no play by e-mail: docs/STATUS.md).
   0xfffffffe, which the caller reads as `(int)` -2: a negative score that beats every other
   improvement and unit.
 - **Source:** our code.
-- **Fix:** needs a decision. Without knowing what the flag was meant to record, the safe fix is
-  none: leave it dead (the bug has no visible effect). If we give it that meaning (set it where
-  a SAM Battery doubles a defence), clamp the score at 1 after the subtraction. **State** either way.
-- **Saves:** a fix that sets the flag writes a bit the original never writes in the city flags.
-  The original ignores it everywhere but here, so its saves load either way.
-- **Status: not fixed** (dead code: no visible effect).
+- **Fix:** none: the code gives no weight for armies, and added in full they would outweigh the rest late in a game. The
+  ranking drives the AI's wars and treaties.
+- **Status: not fixed**, on purpose.
 
 ### B13. A ship's unloading choice tests a flag that starts set
 - **Where:** `src/auto/ai.cpp`, `ai_unit_choose_orders` (00538a29), its part
@@ -614,9 +613,11 @@ at King from 2000 B.C. (accelerated start), the other fixes on:
 - **What goes wrong:** the advances compared with are those of the civilization whose number is
   the best human's rank, which changes as the ranks do.
 - **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([advances.cpp line 1279](https://github.com/sjmelia/civ2d/blob/80e12c5/src/advances.cpp#L1279)); the same in MGE (`re/decomp.c`), traced here. Known to players as the "Key Civ".
-- **Fix:** proposed above. It would change the pace of research of every game: a single human
-  would be compared with itself, and the computers all with the human. **State.**
-- **Status: not fixed**, for that reason.
+- **Fix:** `best_human_civ()` and `worst_human_civ()` (`src/include/auto_common.h`) at every use: research costs, the
+  AI's governments, its defences against bombers, ships and nuclear missiles, its diplomats, and what follows a
+  city's capture. A single human is compared with itself (neither dearer for a lead nor cheaper), and the computers
+  all with the human: cheaper behind it, dearer ahead. **State.**
+- **Status: fixed** (`bugfix_state(63)`); test: `tests/key_civ_test.cpp`.
 
 ### B64. Armies do not count in the power ranking
 - **Where:** `src/auto/civ.cpp`, `civ_update_power_ranks`: `military_power` is added up over all unit types and never used.
@@ -630,8 +631,9 @@ at King from 2000 B.C. (accelerated start), the other fixes on:
 - **Where:** `src/auto/map.cpp`, `mapgen_place_rivers`: near the equator half the forests around a river's start were to
   become jungle; the random number is drawn and the result dropped.
 - **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([mapgen.cpp line 249](https://github.com/sjmelia/civ2d/blob/80e12c5/src/mapgen.cpp#L249)); the same in MGE (`re/decomp.c`), traced here.
-- **Fix:** none: new worlds would differ for the same seed. **State.**
-- **Status: not fixed.**
+- **Fix:** the forest becomes jungle, as the number drawn says. A new world can differ from the original's for the same
+  seed (a river crosses jungle without the number it draws in forest). **State.**
+- **Status: fixed** (`bugfix_state(65)`); test: `tests/river_jungle_test.cpp`.
 
 ## Diplomacy and multiplayer
 

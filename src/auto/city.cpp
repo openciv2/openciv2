@@ -3958,7 +3958,7 @@ void __cdecl city_disband_unsupported_units(uptr city)
           }
         }
         else if (((game.game_flags & GAME_AI_GANG_UP) == 0) ||
-                (civs[game.best_human_rank].num_advances <= civs[civ].num_advances)) {
+                (civs[best_human_civ()].num_advances <= civs[civ].num_advances)) {
           if ((0 < max_dist) && (unit_types[units[unit2].type].domain == DOMAIN_LAND)) {
             city3 = city_at((int)units[unit2].x,units[unit2].y);
             if (-1 < city3) {
@@ -4741,7 +4741,7 @@ static void city_capture_aftermath_shrink(uptr &city,iptr civ,int x2,int y,iptr 
       ((((civ != 0 || (human_on_continent != 0)) &&
         ((game.human_players & cities[city].known_to) == 0)) &&
        (game.power_rank[civ] != RANK(7))))))) {
-    if (game.power_rank[game.worst_human_rank] < game.power_rank[civ]) {
+    if (game.power_rank[worst_human_civ()] < game.power_rank[civ]) {
       rnd = crt_rand_at("city_capture_aftermath");
       sign = (int)rnd >> 0x1f;
       if (((rnd ^ sign) - sign & 1 ^ sign) != sign) {
@@ -5235,7 +5235,7 @@ void __cdecl city_capture_aftermath(uptr city,int civ,int capture_mode)
   if ((((1 << ((byte)civ2 & 0x1f) & (uint)game.human_players) == 0) &&
       (improvement2 = city_has_improvement(city,IMP_PALACE), improvement2 != IMP_NOTHING)) && (4 < civs[civ2].num_cities)) {
     if ((1 << ((byte)civ & 0x1f) & (uint)game.human_players) == 0) {
-      if (game.power_rank[game.worst_human_rank] < game.power_rank[civ2]) {
+      if (game.power_rank[worst_human_civ()] < game.power_rank[civ2]) {
         is_weaker = true;
       }
       else {

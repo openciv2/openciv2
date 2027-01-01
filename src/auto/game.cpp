@@ -1328,7 +1328,7 @@ static void barbarians_city_uprising(iptr city,uint freq_mask)
           alt_type = UNIT_RIFLEMEN;
           if (((game.rules & RULE_BARBARIAN_FULL_ROSTER) != 0) && (main_type = UNIT_ARTILLERY, game.advance_known_by[ADV_GUERRILLA_WARFARE] != '\0'))
           {
-            if ((civs[game.best_human_rank].government < GOV_REPUBLIC) ||
+            if ((civs[best_human_civ()].government < GOV_REPUBLIC) ||
                (cities[city].owner != cities[city].founder)) {
               main_type = UNIT_CAVALRY;
               alt_type = UNIT_PARTISANS;

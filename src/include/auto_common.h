@@ -66,9 +66,24 @@ typedef struct mmtime_tag mmtime_tag;
  * B<n>.  bugfix_state: a fix that changes the game's state, also off in
  * network games (every player, the original game included, must compute the
  * same game); bugfix_ui: one that changes only what this player sees. */
-EXTERN_C uint64_t plat_fixes;
-static inline int bugfix_ui(int n) { return (int)((plat_fixes >> n) & 1); }
+EXTERN_C uint64_t plat_fixes[2];
+static inline int bugfix_ui(int n) { return (int)((plat_fixes[n >> 6] >> (n & 63)) & 1); }
 static inline int bugfix_state(int n) { return bugfix_ui(n) && game.multiplayer < 3; }
+/* B63: the strongest and the weakest human civilization.  The original takes
+ * their ranks (0 to 7) for civilizations' numbers, and so compares with
+ * whichever civilization has that number (players' "Key Civ"). */
+static inline uint human_civ_at(uint rank)
+{
+  return bugfix_state(63) && game.civ_by_rank[rank] < CIV_SLOTS ? game.civ_by_rank[rank] : rank;
+}
+static inline uint best_human_civ(void)
+{
+  return human_civ_at(game.best_human_rank);
+}
+static inline uint worst_human_civ(void)
+{
+  return human_civ_at(game.worst_human_rank);
+}
 /* B42: the power graph's turns per sample (the original's 4; a scenario's
  * last turn within 150 samples: 1 to 3) and the scale a sample keeps in its
  * column 0, which the original neither writes nor reads (src/auto/civ.cpp:

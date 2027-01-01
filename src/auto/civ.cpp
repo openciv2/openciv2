@@ -3141,14 +3141,14 @@ void __cdecl civ_process_cities_turn(uptr civ)
   tech_bonus = 0;
   value = civ_has_advance(civ,ADV_DEMOCRACY);
   if (((value != 0) || (value = civ_has_wonder(civ,WONDER_STATUE_OF_LIBERTY), value != 0)) &&
-     (civs[game.best_human_rank].government == GOV_FUNDAMENTALISM)) {
-    tech_bonus = civs[game.best_human_rank].subversion_count + 1;
+     (civs[best_human_civ()].government == GOV_FUNDAMENTALISM)) {
+    tech_bonus = civs[best_human_civ()].subversion_count + 1;
   }
   civs[civ].government_score[GOV_DEMOCRACY] =
-       ((ushort)civs[game.best_human_rank].units_active[UNIT_DIPLOMAT] +
-        (ushort)civs[game.best_human_rank].units_active[UNIT_SPY] + civs[game.best_human_rank].subversion_count) *
-       (civs[game.best_human_rank].subversion_count + (short)tech_bonus) + civs[civ].government_score[GOV_DEMOCRACY];
-  if (civs[civ].gold < civs[game.best_human_rank].gold) {
+       ((ushort)civs[best_human_civ()].units_active[UNIT_DIPLOMAT] +
+        (ushort)civs[best_human_civ()].units_active[UNIT_SPY] + civs[best_human_civ()].subversion_count) *
+       (civs[best_human_civ()].subversion_count + (short)tech_bonus) + civs[civ].government_score[GOV_DEMOCRACY];
+  if (civs[civ].gold < civs[best_human_civ()].gold) {
     civs[civ].government_score[GOV_DEMOCRACY] += 10;
   }
   if ((tech_bonus == 0) &&
@@ -3157,7 +3157,7 @@ void __cdecl civ_process_cities_turn(uptr civ)
        (value = civ_has_wonder(civ,WONDER_STATUE_OF_LIBERTY), value != 0)) &&
       ((attack_trait = leaders[civs[civ].tribe].attack, value = spaceship_race_active(),
        (int)(uint)game.power_rank[civ] <= (int)((int)attack_trait + (4 - (uint)(value == 0))) &&
-       (civs[civ].num_advances < civs[game.best_human_rank].num_advances)))))) {
+       (civs[civ].num_advances < civs[best_human_civ()].num_advances)))))) {
     civs[civ].government_score[GOV_DEMOCRACY] = 0;
     civs[civ].government_score[GOV_REPUBLIC] = 0;
   }
@@ -3174,11 +3174,11 @@ void __cdecl civ_process_cities_turn(uptr civ)
     if ((leaders[civs[civ].tribe].attack != '\0') ||
        ((leaders[civs[civ].tribe].civilize < '\0' && (tech_bonus == 0)))) {
       value = leaders[civs[civ].tribe].attack * 2 - (int)leaders[civs[civ].tribe].civilize;
-      if (((game.power_rank[game.best_human_rank] - 1) <= (int)(uint)game.power_rank[civ]) ||
-         (civs[game.best_human_rank].num_advances <= civs[civ].num_advances)) {
+      if (((game.power_rank[best_human_civ()] - 1) <= (int)(uint)game.power_rank[civ]) ||
+         (civs[best_human_civ()].num_advances <= civs[civ].num_advances)) {
         if ((int)((uint)civs[civ].num_advances + value * 4) <
-            (int)(uint)civs[game.best_human_rank].num_advances) {
-          if ((int)(uint)civs[game.best_human_rank].num_advances <=
+            (int)(uint)civs[best_human_civ()].num_advances) {
+          if ((int)(uint)civs[best_human_civ()].num_advances <=
               (int)((uint)civs[civ].num_advances + value * 8)) {
             civs[civ].government_score[GOV_DEMOCRACY] = civs[civ].government_score[GOV_DEMOCRACY] / 2;
             civs[civ].government_score[GOV_REPUBLIC] = civs[civ].government_score[GOV_REPUBLIC] / 2;
@@ -6095,20 +6095,20 @@ int __cdecl civ_research_cost(int civ)
     multiplier = multiplier * 2 + 6;
   }
   if (((game.game_flags & GAME_SCENARIO) == 0) || (scenario.year_increment == 0)) {
-    if (tech_count < (uint)civs[game.best_human_rank].num_advances + (uint)civs[game.best_human_rank].research_cost_advances) {
+    if (tech_count < (uint)civs[best_human_civ()].num_advances + (uint)civs[best_human_civ()].research_cost_advances) {
       if (game.difficulty != DIFF_CHIEFTAIN) {
         multiplier--;
       }
       if (((game.difficulty == DIFF_DEITY) &&
-          (tech_count + 4 < (uint)civs[game.best_human_rank].num_advances + (uint)civs[game.best_human_rank].research_cost_advances
+          (tech_count + 4 < (uint)civs[best_human_civ()].num_advances + (uint)civs[best_human_civ()].research_cost_advances
           )) && (0x96 < game.turn)) {
         multiplier--;
       }
     }
     else {
       multiplier = multiplier +
-                 (int)(tech_count - ((uint)civs[game.best_human_rank].num_advances +
-                               (uint)civs[game.best_human_rank].research_cost_advances)) / 3;
+                 (int)(tech_count - ((uint)civs[best_human_civ()].num_advances +
+                               (uint)civs[best_human_civ()].research_cost_advances)) / 3;
     }
     turn_penalty = 0;
     if (0x13 < tech_count) {

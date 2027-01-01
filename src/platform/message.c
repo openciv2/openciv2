@@ -908,7 +908,7 @@ int plat_normal_desktop = 1;
 int plat_lock_panels;
 int plat_lbutton_held;
 int plat_fixes_allowed;
-uint64_t plat_fixes;
+uint64_t plat_fixes[2];
 int plat_extras;
 int plat_own_name;
 int plat_unit_test;
