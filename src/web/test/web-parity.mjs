@@ -501,7 +501,15 @@ async function main() {
             const names = ${JSON.stringify(files.map(([n]) => n))};
             let batch = [], size = 0;
             for (let i = 0; i < names.length; i++) {
-                const r = await fetch('/__game/' + i);
+                // (again when it breaks off: Chrome drops its connections when a
+                // network appears, as each Docker container's of a test beside this does)
+                let r;
+                for (let n = 1; !r; n++)
+                    r = await fetch('/__game/' + i).catch((e) => {
+                        if (n === 5)
+                            throw e;
+                        return new Promise((done) => setTimeout(done, 200 * n));
+                    });
                 if (!r.ok)
                     throw new Error('not served: ' + names[i]);
                 const data = new Uint8Array(await r.arrayBuffer());
