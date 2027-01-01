@@ -315,6 +315,10 @@ int plat_game_file_exists(const char *name);    /* files.c: in the game folder, 
 /* The game folder lacks the original's pictures (main.c: synth_missing):
    HD graphics whatever is chosen, no Classic graphics (docs/NO-INSTALL.md) */
 extern int plat_hd_forced;
+/* The desktop's start screen (start_screen.c): whether it is shown; shown:
+   1 HD graphics, 0 Classic graphics (written to CIV.INI), -1 quit. */
+int start_screen_wanted(void);
+int start_screen_run(int scale);
 int synth_module(const char *module);
 const unsigned char *synth_resource(const char *module, int id, unsigned *len);
 unsigned char *synth_exe_rgba(int type, int id, int w, int h, int x, int y, int cw, int ch);

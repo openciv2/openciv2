@@ -265,9 +265,16 @@ int main(int argc, char **argv)
     wasm_rt_trap_t trap;
     char cwd[4096], game[4096], *args[2];
     host_save_args(argc, argv);     /* (for host_restart) */
+    /* HD or Classic graphics: asked before the game (start_screen.c); on
+       Android chosen in its Settings */
 #ifdef __ANDROID__
+    putenv("CIV2_GRAPHICS_SETTING=1");
     if (!android_prepare())
         return 1;
+#elif defined(_WIN32)
+    _putenv("CIV2_START_SCREEN=1");
+#else
+    putenv("CIV2_START_SCREEN=1");
 #endif
     /* the system's language, for Auto (the game's and the set-up's
        texts: src/include/lang.h, host_lang.h) */

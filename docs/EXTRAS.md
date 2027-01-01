@@ -157,20 +157,13 @@ what can be chosen, each opening a dialog of its own (OK writes the choices, Can
   `Fix.B<n>=1` or `=0` (its number in BUGS.md), which wins over the tick
   ([BUGS.md](BUGS.md#switching-the-fixes)).  The fixes that change the game's state are off in
   network games whatever is chosen.
-- **Graphics**: *Classic graphics* (the original's pictures, `Graphics=Classic`;
-  unticked, the default: [HD graphics](#hd-graphics), `Graphics=HD`, at the screen's own
-  density, the art that comes with OpenCiv2: see [HD-GRAPHICS.md](HD-GRAPHICS.md); where
-  `Graphics=` is unset HD graphics, `HD_BY_DEFAULT`'s); [sharp text and interface](#sharp-text-and-interface)
-  (`SharpText=`, on by default).  The graphics choose the music
-  too: with HD graphics OpenCiv2's own first, with Classic graphics the game folder's
-  `Music\TrackNN` first ([NO-INSTALL.md](NO-INSTALL.md#music)).  Where the game folder lacks the
-  original's pictures, Classic graphics are unticked with the note "Classic graphics need the
-  original Civilization II files"; ticking them then opens a dialog that offers to find those
-  files ([below](#classic-graphics-without-the-original-files)).
+- **Graphics**, on Android only: *Classic graphics* (`Graphics=Classic`; unticked `Graphics=HD`).
+  Everywhere else the [start screen](#the-start-screen) asks for them.
 - **Screen scale**: Automatic (`Scale=0`, the default) or 1 to 4 of the screen's pixels each
   way per pixel of the game ([above](#screen-scale)), the step chosen (with Automatic the one it gives) selected to begin with.
 - **Rule changes** and **Limits**: the [rule changes](#rule-changes) and the limits.
-- **Interface additions**: the additions above.
+- **Interface additions**: the additions above, and [sharp text and interface](#sharp-text-and-interface)
+  (`SharpText=`, on by default; from the next start).
 - **Colours and messages**: the colour correction (`Gamma=`, `Brightness=`, `Contrast=`) and
   the messages shown on the map (`SuppressList=`).
 - **Language**: the language of OpenCiv2's own texts (this dialog, the file dialog, the
@@ -182,7 +175,7 @@ what can be chosen, each opening a dialog of its own (OK writes the choices, Can
   of the installed game.  How to translate: [TRANSLATING.md](TRANSLATING.md).
 
 The bug fixes, the interface additions, the rule changes and the limits take effect at once
-(from the game started or loaded next).  The graphics, full screen and the language take effect
+(from the game started or loaded next).  Sharp text and interface, the screen scale and the language take effect
 when the game starts again: the dialog offers *Restart now*, which starts the program again with the same
 arguments but `--hd` and `--sharp` (in the browser version: the page is loaded again), or
 *Later*.  `CIV2_CLASSIC=1`, `--hd` / `CIV2_HD` and `--sharp` / `CIV2_SHARP` win over the
@@ -200,26 +193,31 @@ shows it in Esperanto, `x-lang-de.txt` in German, `x-lang-la.txt` in Latin, `x-l
 These choices were made before in an opening window shown before the game started (and, before
 that, in Game > Settings); Settings in the main menu replaces both.
 
-### Classic graphics without the original files
+### The start screen
 
-Where the game folder lacks the original's pictures ([NO-INSTALL.md](NO-INSTALL.md)), ticking
-Classic graphics and OK opens a dialog, *Classic Graphics*: the original's files are needed, and
-OpenCiv2 can copy them from the player's copy of the game.  *Find the original files...* runs
-the set-up's import ([README](../README.md), `src/host/setup.c`: `setup_add_original`): the
-game is looked for where it usually is (installed, its CD in a drive, a disc image in the usual
-folders), else the player is asked for the folder it is installed in, its CD, a `.zip` of the
-installed folder or a disc image of the CD (`.cue` and `.bin`); it is then copied, unpacked from
-the CD's cabinet, the `.zip` or the disc image into the game folder as the set-up does, the files
-already there kept (the player's saves and `CIV.INI` among them).  When the folder then has the
-original's pictures, `Graphics=Classic` is written and the restart is offered (*Restart now*,
-*Later*); the game starts again with Classic graphics.  *Keep HD graphics* (or Escape), a
-cancelled or failed copy, or a copy without the pictures leave HD graphics on, with the note
-"Without the original files Classic graphics stay off: the game goes on with HD graphics."
-In the browser version *Find the original files...* shows the page's *Choose your
-game...* panel over the game, with *Back to the game* ([BROWSER.md](BROWSER.md#how-to-play-settings)).
-In a test run (`CIV2_TEST_OPTIONS=1`) nothing is copied (the note says it cannot be done there:
-`harness/extras/x-no-install-options.txt`), and the native test build (`civ2-linux32`) has no
-set-up to run.
+Every start opens on the same screen, on the desktop (`src/platform/start_screen.c`) and in the
+browser (`src/web/main.js`: `showStart`): *HD Graphics* or *Classic Graphics*, each starting the
+game so.  The choice is kept (`CIV.INI`, `[OpenCiv2]` `Graphics=HD` or `Classic`; unset: HD,
+`HD_BY_DEFAULT`) and is the one Enter starts the next time; Tab and the arrow keys move to the
+other; Escape or *Quit* ends the program.  The graphics choose the music too: with HD graphics
+OpenCiv2's own first, with Classic graphics the game folder's `Music\TrackNN` first
+([NO-INSTALL.md](NO-INSTALL.md#music)).
+
+*HD Graphics* ([below](#hd-graphics)) needs no file of the original.  *Classic Graphics*, the
+original's pictures, where the game folder lacks them ([NO-INSTALL.md](NO-INSTALL.md)) first runs
+the set-up's import (`src/host/setup.c`: `setup_add_original`): the game is looked for where it
+usually is (installed, its CD in a drive, a disc image in the usual folders), else the player is
+asked for the folder it is installed in, its CD, a `.zip` of the installed folder or a disc image
+of the CD (`.cue` and `.bin`).  It is copied or unpacked into the game folder, with the CD's music
+where the folder has none; the files already there are kept (the player's saves and `CIV.INI`
+among them).  Cancelled, failed, or a copy without the pictures: the start screen again.  In the
+browser the page's *Choose your game...* panel asks for them
+([BROWSER.md](BROWSER.md#your-copy-of-the-game)).
+
+The screen is left out where the start is decided already: `--hd`, `--new`, `--load=` and the
+like, a bot, `CIV2_HD`, `CIV2_CLASSIC=1`, a replay (`CIV2_TEST_START_SCREEN=1` shows it in one,
+writing nothing: `harness/extras/x-start-screen.txt`) and Settings' *Restart now*.  Android starts
+without it and has *Classic graphics* in its Settings.
 
 ### What Classic mode was
 
@@ -316,12 +314,12 @@ with pictures made up by `harness/pictures.py`.)
 ## HD graphics
 
 HD graphics are OpenCiv2's default.  `Graphics=HD` in the same `[OpenCiv2]` section, or none
-(*Classic graphics* unticked in Settings, as it is at first; or `--hd` on the command line, or
+(*HD Graphics* on the start screen, as it is at first; or `--hd` on the command line, or
 `CIV2_HD=1`) draws the
 map (and wherever the same pictures appear) with the replacement art (openciv2-assets, which
 comes with OpenCiv2's builds: `data/native/hd`, made by `make hd-art`), at the screen's full resolution (`GraphicsDensity=`).
-`Graphics=Classic` (or `Standard`, as earlier versions wrote it; *Classic graphics* ticked in
-Settings, or `--hd=0`): the original's pictures, an option.  Off with `CIV2_CLASSIC=1`, in
+`Graphics=Classic` (or `Standard`, as earlier versions wrote it; *Classic Graphics* on the
+start screen, or `--hd=0`): the original's pictures, an option.  Off with `CIV2_CLASSIC=1`, in
 replays (unless `CIV2_TEST_HD`) and unit tests, and where a build lacks the art (`HD_ART=`:
 the original's pictures, as with Classic graphics); it changes only what is shown.  Always on
 where the game folder lacks the original's pictures, whatever is chosen (the bug fixes stay as

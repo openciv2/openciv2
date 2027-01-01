@@ -21,8 +21,9 @@ Download the program for your system:
   blocks it: System Settings > Privacy & Security > "Open Anyway".
 - **Linux** x86-64: [OpenCiv2-linux-x86_64.tar.gz](https://github.com/openciv2/openciv2/releases/download/latest/OpenCiv2-linux-x86_64.tar.gz): unpack and run `OpenCiv2/OpenCiv2`.
 
-The first time, it finds your copy of the game (or asks where it is) and sets it up, music
-included when it comes from the CD or a disc image. `--setup [FOLDER, GAME.zip or IMAGE.cue]`
+Each start asks for *HD Graphics*, which needs no other files, or *Classic Graphics*, the
+original's pictures: the first time that finds your copy of Civilization II (or asks where it is)
+and sets it up, music included when it comes from the CD or a disc image. `--setup [FOLDER, GAME.zip or IMAGE.cue]`
 sets it up again. From a disc image, each music track ends at the silence before the next one where
 the cue sheet's track marks are a second or two off (`--no-fix-cue-gaps` with `--setup` cuts
 them exactly where the cue sheet says).
@@ -33,9 +34,9 @@ wheel, scrolling lists, more figures in the advisors, quick information with Ctr
 [EXTRAS.md](docs/EXTRAS.md)), and, off unless switched on, its rule changes (Go To past enemy
 units, moving a stack's units of a type together, higher limits for gold, population and the
 map ...). Settings, the last choice of the game's main menu, lets you choose: the bug
-fixes (on by default; each one can be switched in `CIV.INI` too), HD graphics (the default) or
-Classic graphics (the original's pictures), sharp text and interface on high-resolution screens (on
-by default), the screen's scale, the rule changes and the interface additions, kept in `CIV.INI`
+fixes (on by default; each one can be switched in `CIV.INI` too), the screen's scale, the rule
+changes and the interface additions (sharp text on high-resolution screens among them, on by
+default), kept in `CIV.INI`
 ([EXTRAS.md](docs/EXTRAS.md#settings)).
 
 OpenCiv2's own texts (its options, dialogs and set-up) can be translated: English, German,
@@ -50,7 +51,8 @@ The game opens in a window filling the screen. To play full screen, see [EXTRAS.
 By default the map is drawn with new high-resolution art
 (Peter Johnson's art pack in [openciv2-assets](https://github.com/openciv2/openciv2-assets), which comes with OpenCiv2's
 releases; [HD-GRAPHICS.md](docs/HD-GRAPHICS.md), a prototype). For the original's pictures,
-tick Classic graphics in Settings (Graphics), or start it with `--hd=0`.
+choose *Classic Graphics* on the start screen, which asks for your copy of Civilization II the
+first time ([EXTRAS.md](docs/EXTRAS.md#the-start-screen)), or start it with `--hd=0`.
 
 ### Multiplayer
 
@@ -130,10 +132,9 @@ make serve        # builds build/web (first time: downloads Binaryen into tools/
                   # and serves it: open http://localhost:8000 (PORT=8080 for another port)
 ```
 
-A visit opens on a start screen (*Click to play*, which also starts the sound, and the saved
-games' export and import), then the game, as the desktop game starts without the original's
-files: HD graphics and OpenCiv2's own texts, rules, music and sounds, no copy of Civilization II
-needed. Your copy, for Classic graphics, is chosen in the game: Settings > Classic graphics.
+A visit opens on a start screen: *HD Graphics* starts the game at once with HD graphics and
+OpenCiv2's own texts, rules, music and sounds, no copy of Civilization II needed; *Classic
+Graphics* asks for your copy the first time; the saved games' export and import are there too.
 More details in [BROWSER.md](docs/BROWSER.md).
 
 ## Status

@@ -70,8 +70,6 @@ Fix the original game's bugs
 Graphics
 @@openciv2.graphics.classic_note
 Classic graphics: the original's pictures. Unticked: HD graphics, new art for the map, at the screen's full resolution.
-@@openciv2.graphics.sharp_note
-Sharp text and interface: text, menus and controls at the screen's full resolution (the pictures enlarged).
 @@openciv2.graphics.need_original
 Classic graphics need the original Civilization II files: without them HD graphics are always on.
 @@openciv2.graphics.classic
@@ -106,6 +104,8 @@ Find the original files...
 Keep HD graphics
 @@openciv2.locate.kept
 Without the original files Classic graphics stay off: the game goes on with HD graphics.
+@@openciv2.locate.no_pictures
+These files do not have the original's pictures (TERRAIN1.GIF, Tiles.dll and the others): choose another copy of the game.
 @@openciv2.locate.cannot
 This build of the game cannot copy them: copy the original game's files into the game's folder, then tick Classic graphics again.
 @@openciv2.rules.title
@@ -330,7 +330,7 @@ Copy
 @@openciv2.setup.cancel
 Cancel
 @@openciv2.setup.original_stopped
-The copying was stopped: the game goes on with HD graphics.
+The copying was stopped.
 @@openciv2.setup.music_image
 the disc image %s
 @@openciv2.setup.music_cd
@@ -381,16 +381,22 @@ Quit
 Choose
 @@openciv2.web.loading
 Loading ...
-@@openciv2.web.click_play
-Click to play
+@@openciv2.web.hd
+HD Graphics
+@@openciv2.web.hd_note
+new art, no original files needed
+@@openciv2.web.classic
+Classic Graphics
+@@openciv2.web.classic_note
+the original's pictures, from your copy of Civilization II
 @@openciv2.web.add_original
 Classic graphics need the original Civilization II files, which the game in this browser does not have. Choose your copy of Civilization II Multiplayer Gold Edition: the files the game has already are kept.
 @@openciv2.web.add_back
-Back to the game
+Back
 @@openciv2.web.added
 %s files of the original game added.
 @@openciv2.web.add_no_pictures
-These files do not have the original's pictures (TERRAIN1.GIF, Tiles.dll and the others): choose another copy of the game, or go back to the game.
+These files do not have the original's pictures (TERRAIN1.GIF, Tiles.dll and the others): choose another copy of the game, or go back.
 @@openciv2.web.choose
 Choose your game...
 @@openciv2.web.choose_folder

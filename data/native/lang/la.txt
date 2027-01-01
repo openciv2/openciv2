@@ -70,8 +70,6 @@ Menda ludi archetypi corrigere
 Graphica
 @@openciv2.graphics.classic_note
 Graphica classica: picturae archetypi. Sine nota: graphica HD, picturae novae mappae, plena albi resolutione.
-@@openciv2.graphics.sharp_note
-Textus et interfacies nitidi: textus, indices et moderamina plena albi resolutione (imagines auctae).
 @@openciv2.graphics.need_original
 Graphica classica fasciculis archetypis Civilization II egent: sine eis graphica HD semper adhibentur.
 @@openciv2.graphics.classic
@@ -106,6 +104,8 @@ Fasciculos archetypos quaere...
 Graphica HD retine
 @@openciv2.locate.kept
 Sine fasciculis archetypis graphica classica absunt: ludus cum graphicis HD pergit.
+@@openciv2.locate.no_pictures
+Hi fasciculi picturas archetypi non habent (TERRAIN1.GIF, Tiles.dll et ceteras): elige aliud exemplar ludi.
 @@openciv2.locate.cannot
 Haec ludi versio eos exscribere non potest: fasciculos ludi archetypi in capsam ludi exscribe, deinde graphica classica iterum nota.
 @@openciv2.rules.title
@@ -330,7 +330,7 @@ Exscribe
 @@openciv2.setup.cancel
 Omitte
 @@openciv2.setup.original_stopped
-Exscriptio intermissa est: ludus cum graphicis HD pergit.
+Exscriptio intermissa est.
 @@openciv2.setup.music_image
 imagine disci %s
 @@openciv2.setup.music_cd
@@ -381,16 +381,22 @@ Exi
 Elige
 @@openciv2.web.loading
 Oneratur ...
-@@openciv2.web.click_play
-Preme ut ludas
+@@openciv2.web.hd
+Graphica HD
+@@openciv2.web.hd_note
+picturae novae, sine fasciculis archetypis
+@@openciv2.web.classic
+Graphica classica
+@@openciv2.web.classic_note
+picturae archetypi, ex tuo exemplari Civilization II
 @@openciv2.web.add_original
 Graphica classica fasciculis archetypis Civilization II egent, quos ludus in hoc navigatro non habet. Elige exemplar tuum Civilization II Multiplayer Gold Edition: fasciculi quos ludus iam habet servantur.
 @@openciv2.web.add_back
-Redi ad ludum
+Redi
 @@openciv2.web.added
 %s fasciculi ludi archetypi additi.
 @@openciv2.web.add_no_pictures
-Hi fasciculi picturas archetypi non habent (TERRAIN1.GIF, Tiles.dll et ceteras): elige aliud exemplar ludi, aut redi ad ludum.
+Hi fasciculi picturas archetypi non habent (TERRAIN1.GIF, Tiles.dll et ceteras): elige aliud exemplar ludi, aut redi.
 @@openciv2.web.choose
 Elige ludum tuum...
 @@openciv2.web.choose_folder

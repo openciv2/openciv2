@@ -1,11 +1,10 @@
 # The Settings dialog (src/game/options.cpp), the main menu's last
 # choice (CIV2_TEST_OPTIONS: nothing written to CIV.INI or restarted; the
 # choices hold for the run): its pages; the bug fixes unticked (at once, no
-# restart) and the page again; Classic graphics ticked (HD graphics being the
-# default: HD_BY_DEFAULT) and
-# sharp text off (the restart offered); Screen scale, the step in use
+# restart) and the page again; Screen scale, the step in use
 # chosen to begin with: 2 (the restart offered); Go To past foreign units, the
-# retirement year, the turn in the status panel off and gamma 150 chosen,
+# retirement year, the turn in the status panel off (and sharp text, the
+# last of that page: the restart offered) and gamma 150 chosen,
 # which hold at once: a saved game loaded without the turn after the year,
 # brighter; the Language page (each language by its own name: Greek and
 # Chinese escaped in the Windows-1252 interface, src/include/utf8.h), Greek
@@ -33,20 +32,6 @@ key Return                  # Bug fixes again: unticked
 wait 1000
 shot xo-e2-fixes-again
 key Escape
-wait 1000
-key Down                    # Graphics
-key Return
-wait 1000
-shot xo-f-graphics
-click 100 292               # Classic graphics: on (unticked by default: HD graphics)
-click 100 314               # Sharp text and interface: off
-wait 500
-shot xo-g-graphics-chosen
-key Return
-wait 1000
-shot xo-i-restart
-key Down                    # Later
-key Return
 wait 1000
 key Down                    # Screen scale
 key Return
@@ -85,9 +70,19 @@ key Return
 wait 1000
 shot xo-n-interface
 click 40 203                # Turn in the status panel
+click 342 402               # Sharp text and interface: off
 wait 500
 shot xo-o-interface-chosen
 key Return
+wait 1000
+shot xo-o2-restart
+key Down                    # Later
+key Return
+wait 1000
+key Return                  # Interface additions again: both unticked
+wait 1000
+shot xo-o3-interface-again
+key Escape
 wait 1000
 key Down                    # Colours and messages
 key Return

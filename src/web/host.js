@@ -775,10 +775,9 @@ export async function runGame(opts) {
         // need one): the page loaded again (opts.restart, main.js); 2 says
         // so, and the game waits for it
         host_restart: (now) => (now ? opts.restart().then(() => new Promise(() => {})) : 2),
-        // The original's files the game lacks, for its Classic graphics: the
-        // set-up page's choice (opts.addOriginal, main.js), the game waiting
-        // for it; 1 added, 0 not, -1 not here
-        host_add_original: () => (opts.addOriginal ? opts.addOriginal().then((r) => () => r) : -1),
+        // The original's files the game lacks: not here, the page's start
+        // screen asks for them before the game (main.js)
+        host_add_original: () => -1,
         // A lazy file (the game's movies and music: wasi.js, putLazy) read
         // from the store before the game opens it; 1, 0 no such file
         host_file_ready: (path) => {

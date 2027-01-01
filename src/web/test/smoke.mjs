@@ -2,7 +2,7 @@
 // in Chrome's headless shell (driven over the DevTools protocol, no other
 // dependency), given the player's game files as a .zip through the page's
 // own file input (after a set-up from a made-up disc image: disc.mjs), then
-// the game from the start screen's Click to play: the main menu (its
+// the game from the start screen: the main menu (its
 // Settings, its Multiplayer Game list: no Network Game), a new game with
 // the default choices, its first turn, a save;
 // the saves exported from the start screen (a download) and imported there
@@ -193,11 +193,11 @@ async function main() {
             await send('Page.navigate', {url: url + '?lang=eo'});
             await waitFor('window.civ2Start', 10000, 'the page in Esperanto');
             const eo = await evaluate(`({choose: document.getElementById('choose').textContent,
-                play: document.getElementById('play').textContent,
+                play: document.getElementById('play-classic').textContent,
                 folder: document.getElementById('choose-folder').textContent,
                 lang: document.documentElement.lang})`);
             log('page in Esperanto: ' + JSON.stringify(eo).slice(0, 300));
-            if (eo.lang !== 'eo' || !/Elektu vian ludon/.test(eo.choose) || !/Alklaku por ludi/.test(eo.play) ||
+            if (eo.lang !== 'eo' || !/Elektu vian ludon/.test(eo.choose) || !/^Klasika grafiko/.test(eo.play) ||
                 !/^Dosierujo/.test(eo.folder))
                 throw new Error('the page is not in Esperanto: ' + JSON.stringify(eo));
             await shot('00-start-screen-eo');
@@ -207,10 +207,10 @@ async function main() {
             await waitFor('window.civ2Start', 10000, 'the page in Chinese');
             const zh = await evaluate(`({choose: document.getElementById('choose').textContent,
                 folder: document.getElementById('choose-folder').textContent,
-                play: document.getElementById('play').textContent,
+                play: document.getElementById('play-classic').textContent,
                 lang: document.documentElement.lang})`);
             log('page in Chinese: ' + JSON.stringify(zh).slice(0, 300));
-            if (zh.lang !== 'zh-Hant' || !/選擇您的遊戲/.test(zh.choose) || !/^資料夾/.test(zh.folder) || !/開始遊戲/.test(zh.play))
+            if (zh.lang !== 'zh-Hant' || !/選擇您的遊戲/.test(zh.choose) || !/^資料夾/.test(zh.folder) || !/^經典圖形/.test(zh.play))
                 throw new Error('the page is not in Chinese: ' + JSON.stringify(zh));
             await shot('00-start-screen-zh-Hant');
             // without ?lang: English, though the browser's language is Esperanto
@@ -224,10 +224,10 @@ async function main() {
             throw new Error('the page\'s storage is not persistent (cdp.mjs: durableStorage)');
         if (!REPLAY) {
             const en = await evaluate(`({choose: document.getElementById('choose').textContent,
-                play: document.getElementById('play').textContent, browser: navigator.languages.join(),
+                play: document.getElementById('play-classic').textContent, browser: navigator.languages.join(),
                 lang: document.documentElement.lang})`);
             log('page without ?lang: ' + JSON.stringify(en));
-            if (en.lang !== 'en' || !/^Choose your game/.test(en.choose) || en.play !== 'Click to play' || en.browser !== 'eo')
+            if (en.lang !== 'en' || !/^Choose your game/.test(en.choose) || !/^Classic Graphics/.test(en.play) || en.browser !== 'eo')
                 throw new Error('the page without ?lang is not in English: ' + JSON.stringify(en));
         }
         if (!REPLAY) {
@@ -303,7 +303,7 @@ async function main() {
             q.onsuccess = () => { r.result.close(); resolve(q.result ? new TextDecoder().decode(q.result.data) : ''); }; }; })`);
         if (/Language=eo/.test(keptIni))
             throw new Error('?lang=eo kept in this browser: ' + JSON.stringify(keptIni));
-        // a later visit: the start screen, its Click to play
+        // a later visit: the start screen, its button
         const t1 = performance.now();
         await send('Page.navigate', {url});
         await clickPlay(send);

@@ -75,8 +75,6 @@ Korekti la erarojn de la originala ludo
 Grafiko
 @@openciv2.graphics.classic_note
 Klasika grafiko: la bildoj de la originalo. Sen marko: HD-grafiko, nova arto por la mapo, je la plena distingivo de la ekrano.
-@@openciv2.graphics.sharp_note
-Akra teksto kaj interfaco: teksto, menuoj kaj regiloj je la plena distingivo de la ekrano (la bildoj pligrandigitaj).
 @@openciv2.graphics.need_original
 Klasika grafiko bezonas la originalajn dosierojn de Civilization II: sen ili la HD-grafiko æiam estas þaltita.
 @@openciv2.graphics.classic
@@ -111,6 +109,8 @@ Seræi la originalajn dosierojn...
 Konservi la HD-grafikon
 @@openciv2.locate.kept
 Sen la originalaj dosieroj la klasika grafiko restas malþaltita: la ludo daýras kun HD-grafiko.
+@@openciv2.locate.no_pictures
+Æi tiuj dosieroj ne havas la bildojn de la originalo (TERRAIN1.GIF, Tiles.dll kaj la aliaj): elektu alian kopion de la ludo.
 @@openciv2.locate.cannot
 Æi tiu versio de la ludo ne povas kopii ilin: kopiu la dosierojn de la originala ludo en la dosierujon de la ludo, poste denove marku Klasikan grafikon.
 @@openciv2.rules.title
@@ -335,7 +335,7 @@ Kopii
 @@openciv2.setup.cancel
 Nuligi
 @@openciv2.setup.original_stopped
-La kopiado estis haltigita: la ludo daýras kun HD-grafiko.
+La kopiado estis haltigita.
 @@openciv2.setup.music_image
 la diskobildo %s
 @@openciv2.setup.music_cd
@@ -386,16 +386,22 @@ Forlasi
 Elekti
 @@openciv2.web.loading
 Þargante ...
-@@openciv2.web.click_play
-Alklaku por ludi
+@@openciv2.web.hd
+HD-grafiko
+@@openciv2.web.hd_note
+nova arto, sen la originalaj dosieroj
+@@openciv2.web.classic
+Klasika grafiko
+@@openciv2.web.classic_note
+la bildoj de la originalo, el via ekzemplero de Civilization II
 @@openciv2.web.add_original
 Klasika grafiko bezonas la originalajn dosierojn de Civilization II, kiujn la ludo en æi tiu retumilo ne havas. Elektu vian kopion de Civilization II Multiplayer Gold Edition: la dosieroj, kiujn la ludo jam havas, restas.
 @@openciv2.web.add_back
-Reen al la ludo
+Reen
 @@openciv2.web.added
 %s dosieroj de la originala ludo aldonitaj.
 @@openciv2.web.add_no_pictures
-Æi tiuj dosieroj ne havas la bildojn de la originalo (TERRAIN1.GIF, Tiles.dll kaj la aliaj): elektu alian kopion de la ludo, aý reiru al la ludo.
+Æi tiuj dosieroj ne havas la bildojn de la originalo (TERRAIN1.GIF, Tiles.dll kaj la aliaj): elektu alian kopion de la ludo, aý reiru.
 @@openciv2.web.choose
 Elektu vian ludon...
 @@openciv2.web.choose_folder

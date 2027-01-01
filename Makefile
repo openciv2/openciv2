@@ -40,7 +40,7 @@ HD_ART_MAKE = $(if $(filter-out 0,$(HD_ART)),python3 tools/build_hd_pack.py,@ech
 OWN_ASSETS ?= 1
 OWN_ASSETS_MAKE = $(if $(filter-out 0,$(OWN_ASSETS)),python3 tools/build_own_assets.py,@echo "(no assets of OpenCiv2's own: OWN_ASSETS=$(OWN_ASSETS))")
 
-.PHONY: all build run android windows web serve web-test web-parity web-replay hd-art own-assets images hook ref native port native-suite test test-sound test-music test-wonder test-exit test-hotseat test-scenario-bot test-extras extras-bless test-media media-bless unit-record clean clean-run
+.PHONY: all build run android windows web serve web-test web-parity web-replay hd-art own-assets images hook ref native port native-suite test test-sound test-music test-wonder test-exit test-hotseat test-scenario-bot test-start-screen test-extras extras-bless test-media media-bless unit-record clean clean-run
 
 # Build and play on this machine (no Docker): needs a C compiler, SDL2 and
 # Python 3 (README "Build and run").  On Windows: in an MSYS2 UCRT64 shell,
@@ -179,6 +179,9 @@ test-wonder: native           ## OpenCiv2's own wonder movies: the Pyramids' (da
 
 test-exit:                    ## the objects in static data destroyed at exit as when a player quits (no replay does): four replays ended with exit(0) on the AddressSanitizer build (build/civ2-linux32asan), each with status 0, its destructors run and no memory error (tests/exit_test.sh)
 	$(DK) sh tests/exit_test.sh
+
+test-start-screen: port       ## the desktop's start screen in the program as a player starts it: a fresh account's HD start, Classic Graphics copying the installed game, its next start, cancelled (tests/start_screen_test.sh; run/start-screen; needs the game)
+	$(DK) bash tests/start_screen_test.sh
 
 test-scenario-bot: native    ## a bot starts one of the game's scenarios as two of its civilizations, to its last turn; its result, the session against the schema (tests/scenario_bot_test.sh)
 	$(DK) sh tests/scenario_bot_test.sh

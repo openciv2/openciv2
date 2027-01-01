@@ -178,61 +178,44 @@ async function main() {
             }
             await evaluate('document.getElementById("screen").focus()');
         };
-        const toGraphics = async () => {
-            await key('KeyE', 69, 'e');     // Settings (its hotkey: X24 gives it its first free letter)
-            await key('Enter', 13);
-            await settle(1000, 10000);
-            await key('ArrowDown', 40);     // Graphics and screen
-            await key('Enter', 13);
-            await settle(1000, 10000);
-        };
-        // a first start: HD graphics by default (no Graphics= in CIV.INI:
-        // HD_BY_DEFAULT), the art from the site; its Graphics and screen
-        // page (Classic graphics unticked: look at the shot)
-        await evaluate('document.getElementById("play").click()');
+        // a first start: HD graphics chosen already (no Graphics= in CIV.INI:
+        // HD_BY_DEFAULT), the art from the site
+        const iniHas = async (re) => re.test(await evaluate('new TextDecoder("latin1").decode(window.civ2Fs.get(' +
+            '[...window.civ2Fs.files.keys()].find((k) => /^\\/civ2\\/civ\\.ini$/i.test(k))))'));
+        const chosen = () => evaluate('document.querySelector("#modes .chosen").id');
+        if (await chosen() !== 'play-hd')
+            throw new Error('HD Graphics not the start screen\'s choice at a first start');
+        await clickPlay(send);
         await waitFor('window.civ2Status && /Starting/.test(window.civ2Status)', 600000, 'the start');
         if (!((await evaluate('window.civ2Hd') || {}).files > 100))
             throw new Error('the art not loaded at a first start (HD graphics by default)');
         await toMenu();
-        await toGraphics();
-        await shot('00-graphics-first');
-        // Classic graphics ticked there (the first check box: Space), OK,
-        // Restart now: the page loaded again, the original's look, no art
-        await key('Space', 32, ' ');
-        await settle(500, 5000);
-        await shot('00-graphics-classic');
-        await key('Enter', 13);
-        await settle(1000, 10000);
-        await evaluate('window.civ2Before = 1');
-        await key('Enter', 13);             // Restart now
-        await waitFor('!window.civ2Before && window.civ2Status', 60000, 'the page loaded again (Classic graphics)');
+        await evaluate('window.civ2Flush()');
+        // Classic Graphics at the next start (the original's files are there):
+        // its look, no art; kept: the next start screen has it chosen
+        await send('Page.navigate', {url});
+        await clickPlay(send, 60000, 'play-classic');
         await waitFor('window.civ2Status && /Starting/.test(window.civ2Status)', 60000, 'the start with Classic graphics');
         await toMenu();
         await shot('00-classic');
         if (await evaluate('window.civ2Hd'))
             throw new Error('the art loaded with Classic graphics chosen');
-        if (!/Graphics=Classic/.test(await evaluate('new TextDecoder("latin1").decode(window.civ2Fs.get(' +
-                                                     '[...window.civ2Fs.files.keys()].find((k) => /^\\/civ2\\/civ\\.ini$/i.test(k))))')))
+        if (!await iniHas(/Graphics=Classic/))
             throw new Error('CIV.INI does not have Graphics=Classic');
-        // Classic graphics unticked again, OK, Restart now: the page loaded
-        // again, the art from the site, the game in HD
-        await toGraphics();
-        await key('Space', 32, ' ');
-        await settle(500, 5000);
-        await shot('00-graphics');
-        await key('Enter', 13);
-        await settle(1000, 10000);
-        await shot('00-restart');
-        await evaluate('window.civ2Before = 1');
+        await evaluate('window.civ2Flush()');
+        await send('Page.navigate', {url});
+        await waitFor('window.civ2Start', 60000, 'the start screen');
+        await shot('00-start-classic-chosen');
+        if (await chosen() !== 'play-classic')
+            throw new Error('Classic Graphics not remembered on the start screen');
+        // HD Graphics again: the art from the site, the game in HD
         const t0 = performance.now();
-        await key('Enter', 13);             // Restart now
-        await waitFor('!window.civ2Before && window.civ2Status', 60000, 'the page loaded again');
-        log('restarted: ' + await evaluate('window.civ2Status'));
+        await clickPlay(send, 60000, 'play-hd');
         await waitFor('window.civ2Status && /Starting/.test(window.civ2Status)', 600000, 'the art');
         const hdArt = await evaluate('window.civ2Hd') || {};
         log(`the art (${Math.round(performance.now() - t0)} ms): ${JSON.stringify(hdArt)}`);
         if (!(hdArt.files > 100))
-            throw new Error('the art not loaded from the site at the restart');
+            throw new Error('the art not loaded from the site with HD Graphics chosen again');
         if (!await evaluate('!!window.civ2Fs.get("/data/hd/pictures.txt")'))
             throw new Error("the art's pictures' list not in the game's files");
         // (data/native/heralds, made by make own-assets, and data/native/hd-extra,
@@ -366,16 +349,18 @@ async function main() {
         // (the desktop at the device's 2 pixels each: its canvas half the shown size)
         if (st.w !== st.cssW || (await evaluate('window.civ2Stats')).hdFrames)
             throw new Error('?hd=0&sharp=0 is not the original graphics');
-        // Classic graphics without the original's pictures (docs/BROWSER.md
-        // "How to play"): the game's files without TERRAIN1.GIF and Tiles.dll
-        // as it starts (the store keeps them): HD graphics, whatever is chosen;
-        // and without its music (Music/): OpenCiv2's own fetched, all its tracks
-        const {identifier} = await send('Page.addScriptToEvaluateOnNewDocument', {source: `
-            window.civ2Test = async (fs) => {
-                for (const k of [...fs.files.keys()])
-                    if (/^\\/civ2\\/(terrain1\\.gif|tiles\\.dll|music\\/.*)$/i.test(k))
-                        fs.files.delete(k);
-            };`});
+        // Classic Graphics without the original's pictures (docs/BROWSER.md): the
+        // kept files without TERRAIN1.GIF, Tiles.dll and the music: HD graphics
+        // with OpenCiv2's own music, all its tracks; then Classic Graphics on the
+        // start screen: the panel asking for the files, Back (the start screen
+        // again), and the files given: the game starts with Classic graphics
+        await send('Page.navigate', {url});
+        await waitFor('window.civ2Start', 60000, 'the start screen');
+        const forget = () => evaluate(`new Promise((resolve) => { const r = indexedDB.open("OpenCiv2"); r.onsuccess = () => {
+            const tx = r.result.transaction("files", "readwrite"), s = tx.objectStore("files"), k = s.getAllKeys();
+            k.onsuccess = () => k.result.filter((n) => /^(terrain1\\.gif|tiles\\.dll|music\\/.*)$/i.test(n)).forEach((n) => s.delete(n));
+            tx.oncomplete = () => { r.result.close(); resolve(true); }; }; })`);
+        await forget();
         await send('Page.navigate', {url});
         await clickPlay(send);
         await waitFor('window.civ2Status && /Starting/.test(window.civ2Status)', 60000, 'the start without the pictures');
@@ -386,28 +371,18 @@ async function main() {
         if (ownNow.length !== siteMusic.length || ownSizes.some((n) => !n))
             throw new Error('OpenCiv2\'s own music not all in the game\'s files without its Music');
         await waitFor('(window.civ2Stats || {}).hdFrames > 0', 60000, 'an HD frame (forced)');
-        await toMenu();
-        await toGraphics();
-        await shot('06-no-pictures-graphics');
-        await key('Space', 32, ' ');        // Classic graphics ticked
-        await key('Enter', 13);             // OK: the original's files are needed
-        await settle(1000, 10000);
-        await shot('06-find-original');
-        await key('Enter', 13);             // Find the original files...
-        await waitFor('window.civ2Adding', 10000, 'the panel over the game');
+        await send('Page.navigate', {url});
+        await clickPlay(send, 60000, 'play-classic');
+        await waitFor('window.civ2Adding', 10000, 'the panel for the original\'s files');
         await shot('07-add-page');
+        await evaluate('document.getElementById("add-back").click()');
+        await waitFor('window.civ2Start && !document.getElementById("start").hidden', 10000, 'the start screen again (Back)');
+        await clickPlay(send, 60000, 'play-classic');
+        await waitFor('window.civ2Adding', 10000, 'the panel again');
         await input('files', [zip]);
-        await waitFor('window.civ2Adding === false', 300000, 'the files added');
-        log('added: ' + await evaluate('window.civ2Status'));
+        await waitFor('window.civ2Status && /Starting/.test(window.civ2Status)', 300000, 'the start with Classic graphics');
         if (!await evaluate('[...window.civ2Fs.files.keys()].some((k) => /\\/terrain1\\.gif$/i.test(k))'))
             throw new Error('TERRAIN1.GIF not added to the game\'s files');
-        await settle(1500, 10000);
-        await shot('08-restart');
-        await send('Page.removeScriptToEvaluateOnNewDocument', {identifier});
-        await evaluate('window.civ2Before = 1');
-        await key('Enter', 13);             // Restart now
-        await waitFor('!window.civ2Before && window.civ2Status', 60000, 'the page loaded again');
-        await waitFor('window.civ2Status && /Starting/.test(window.civ2Status)', 60000, 'the start with Classic graphics');
         await started();
         await shot('09-classic');
         if (await evaluate('window.civ2Hd'))

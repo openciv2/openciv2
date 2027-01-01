@@ -432,6 +432,20 @@ int main(int argc, char **argv)
     gdi_init();
     wnd_init();
     resources_init();
+    /* HD or Classic graphics, asked before the game (start_screen.c), on the
+       game's desktop; that made anew for the game then, as its planes and
+       the folder's files may have changed */
+    if (!unit_test && start_screen_wanted()) {
+        if (plat_replay)
+            replay_init();
+        if (start_screen_run(plat_scale > 0 ? plat_scale : 1) < 0) {
+            host_quit();
+            return 0;
+        }
+        gdi_init();
+        wnd_init();
+        resources_init();
+    }
     /* The planes (docs/HD-GRAPHICS.md): sharp text and interface ([OpenCiv2]
        SharpText=), HD graphics (Graphics=HD and the art) */
     hd_init(classic, unit_test, plat_scale > 0 ? plat_scale : 1);
@@ -441,7 +455,8 @@ int main(int argc, char **argv)
         if (scale && atoi(scale) > 1)
             plat_scale = atoi(scale);
     }
-    replay_init();
+    if (!start_screen_wanted() || !plat_replay)
+        replay_init();
     extras_load();
     fixes_load();
     pointer_init(screen_w / 2, screen_h / 2);      /* where the X server puts it */

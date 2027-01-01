@@ -206,6 +206,11 @@ void hd_bits_redrawn_mask(void *bits, int x, int y, int w, int h, const unsigned
 /* The platform's side (src/platform). */
 struct Bitmap;
 void hd_init(int classic, int unit_test, int scale);
+/* The start screen's (start_screen.c), before hd_init: sharp text and
+   interface as they will be, and the HD art for hd_start_cover: the main
+   window's backdrop over w x h (0: no art). */
+void hd_start_init(int scale);
+int hd_start_cover(void *hdc, int w, int h);
 /* The art read for the pictures a game folder lacks (synth.c; HD graphics
    are on then, plat_hd_forced): hd_art_open whether the art is loaded (0:
    no); hd_art_copy a picture's

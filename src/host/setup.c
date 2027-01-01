@@ -672,8 +672,13 @@ int setup_choose_game(int argc, char **argv, char *game, size_t size)
 #endif
     snprintf(done, sizeof done, "%s" SEP_S "%s", game_data, DONE_FILE);
     snprintf(game, size, "%s", game_data);
-    if (os_file_exists(done) && !again)
+    if (!again) {
+        /* (not set up from a copy of the original: OpenCiv2's own files, HD
+           graphics, as in the browser; its start screen's Classic Graphics
+           asks for the copy, setup_add_original) */
+        os_make_dirs(game_data);
         return os_program_files();
+    }
 
     /* where the game is: --setup FOLDER (or IMAGE.cue), the installed
        game, the CD, a disc image of it, else asked; a disc image for the
@@ -734,12 +739,12 @@ int setup_choose_game(int argc, char **argv, char *game, size_t size)
     return ok;
 }
 
-/* ---- the original's files, later (Settings' Classic graphics) ---- */
+/* ---- the original's files, when Classic graphics are chosen ---- */
 
 int setup_add_original(const char *game)
 {
-    char source[SETUP_PATH] = "", text[3 * SETUP_PATH + 256];
-    int ok, cancelled;
+    char source[SETUP_PATH] = "", cd[SETUP_PATH] = "", image[SETUP_PATH] = "", text[3 * SETUP_PATH + 256];
+    int ok, cancelled, cd_music = 0;
     /* where it usually is (not the game folder itself), else asked */
     if (!(os_find_installed(source, sizeof source) && !os_same_path(source, game)) &&
         !os_find_cd(source, sizeof source) && !os_find_image(source, sizeof source))
@@ -756,13 +761,27 @@ int setup_add_original(const char *game)
         if (!os_ask_folder(source, sizeof source))
             return 0;
     }
+    /* (and its music, where the folder has none: a disc image's, or the
+       CD's in its drive, as the set-up's) */
+    if (!has_music(game)) {
+        if (setup_game_image(source))
+            snprintf(image, sizeof image, "%s", source);
+        else if (!os_find_image(image, sizeof image))
+            image[0] = 0;
+        if (setup_game_cd(source))
+            snprintf(cd, sizeof cd, "%s", source);
+        else if (!os_find_cd(cd, sizeof cd))
+            cd[0] = 0;
+        if (!*image && *cd)
+            cd_music = cd_has_music(cd);
+    }
     snprintf(text, sizeof text, host_text("setup.confirm_original"), source, game);
     if (!os_ask(text, host_text("setup.copy"), host_text("setup.cancel")))
         return 0;
     copy_dest = game;
     keep_existing = 1;
     os_progress_open();
-    ok = game_from(source, game);
+    ok = set_up(game, source, cd, image, cd_music, 0);
     cancelled = !ok && os_progress_stopped();
     os_progress_close();
     keep_existing = 0;

@@ -307,7 +307,14 @@ int os_ask_folder(char *out, size_t size)
 #ifdef __APPLE__
     return setup_mac_ask_folder(prompt, out, size);
 #else
-    char command[1024], title[512];
+    SDL_MessageBoxButtonData buttons[] = {
+        {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, NULL},
+        {0, 2, NULL},
+        {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, NULL},
+    };
+    SDL_MessageBoxData box;
+    char command[1024], title[512], wrapped[4 * SETUP_PATH];
+    int kind = 1;
     const char *t = host_text("setup.where_short");
     size_t k = 0;
     /* (the title in the shell's single quotes: ' as '\'') */
@@ -319,10 +326,24 @@ int os_ask_folder(char *out, size_t size)
             title[k++] = *t;
     }
     title[k] = 0;
-    snprintf(command, sizeof command, "zenity --file-selection --directory --title='%s' 2>/dev/null", title);
+    /* (their dialogs choose a folder or a file, not either) */
+    buttons[0].text = host_text("web.choose_folder");
+    buttons[1].text = host_text("web.choose_files");
+    buttons[2].text = host_text("setup.cancel");
+    memset(&box, 0, sizeof box);
+    box.flags = SDL_MESSAGEBOX_INFORMATION;
+    box.title = TITLE;
+    box.message = box_text(prompt, wrapped, sizeof wrapped);
+    box.numbuttons = 3;
+    box.buttons = buttons;
+    if (!SDL_ShowMessageBox(&box, &kind) && kind < 1)
+        return 0;
+    snprintf(command, sizeof command, "zenity --file-selection %s --title='%s' 2>/dev/null",
+             kind == 2 ? "--file-filter='.zip, .cue | *.zip *.ZIP *.cue *.CUE'" : "--directory", title);
     if (ask_with(command, out, size))
         return 1;
-    snprintf(command, sizeof command, "kdialog --getexistingdirectory ~ --title '%s' 2>/dev/null", title);
+    snprintf(command, sizeof command, "kdialog %s --title '%s' 2>/dev/null",
+             kind == 2 ? "--getopenfilename ~ '*.zip *.ZIP *.cue *.CUE'" : "--getexistingdirectory ~", title);
     if (ask_with(command, out, size))
         return 1;
     if (system("command -v zenity >/dev/null 2>&1 || command -v kdialog >/dev/null 2>&1")) {
@@ -376,8 +397,8 @@ int os_ask(const char *text, const char *yes, const char *no)
     box.numbuttons = 2;
     box.buttons = buttons;
     if (SDL_ShowMessageBox(&box, &id)) {
-        fprintf(stderr, "OpenCiv2: %s\n", text);       /* (no display for it: no) */
-        return 0;
+        fprintf(stderr, "OpenCiv2: %s\n", text);       /* (no display for it: go on, as os_confirm) */
+        return 1;
     }
     return id == 1;
 }

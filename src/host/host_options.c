@@ -126,6 +126,7 @@ int host_restart(int now)
         return 0;
     /* what the set-up took from the command line (--hd, --sharp) */
 #ifdef _WIN32
+    _putenv("CIV2_RESTARTED=1");        /* (the start screen not again) */
     _putenv("CIV2_HD_ARG=");
     _putenv("CIV2_SHARP_ARG=");
     {
@@ -153,6 +154,7 @@ int host_restart(int now)
         ExitProcess(0);
     }
 #else
+    setenv("CIV2_RESTARTED", "1", 1);
     unsetenv("CIV2_HD_ARG");
     unsetenv("CIV2_SHARP_ARG");
     {

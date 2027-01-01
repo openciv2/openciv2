@@ -71,8 +71,6 @@ OpenCiv2 會修正原版遊戲的錯誤：包括其規則、電腦玩家與介�
 圖形
 @@openciv2.graphics.classic_note
 經典圖形：原版的圖像。未選取時：HD 圖形，地圖的新美術圖像，以螢幕的完整解析度顯示。
-@@openciv2.graphics.sharp_note
-清晰的文字與介面：文字、選單與控制項以螢幕的完整解析度顯示（圖片則放大）。
 @@openciv2.graphics.need_original
 經典圖形需要原版 Civilization II 的檔案：沒有這些檔案時，HD 圖形會一直開啟。
 @@openciv2.graphics.classic
@@ -107,6 +105,8 @@ OpenCiv2 會修正原版遊戲的錯誤：包括其規則、電腦玩家與介�
 保留 HD 圖形
 @@openciv2.locate.kept
 沒有原版檔案時，經典圖形維持關閉：遊戲繼續使用 HD 圖形。
+@@openciv2.locate.no_pictures
+這些檔案中沒有原版的圖像（TERRAIN1.GIF、Tiles.dll 等）：請選擇另一份遊戲。
 @@openciv2.locate.cannot
 此版本的遊戲無法複製這些檔案：請將原版遊戲的檔案複製到遊戲資料夾，然後再次選取經典圖形。
 @@openciv2.rules.title
@@ -331,7 +331,7 @@ OpenCiv2 會從 %s 將遊戲缺少的原版 Civilization II 檔案複製到
 @@openciv2.setup.cancel
 取消
 @@openciv2.setup.original_stopped
-複製已中止：遊戲繼續使用 HD 圖形。
+複製已中止。
 @@openciv2.setup.music_image
 光碟映像檔 %s
 @@openciv2.setup.music_cd
@@ -382,16 +382,22 @@ Civilization II Multiplayer Gold Edition 在哪裡？（它的安裝資料夾、
 選擇
 @@openciv2.web.loading
 載入中 ...
-@@openciv2.web.click_play
-按一下開始遊戲
+@@openciv2.web.hd
+HD 圖形
+@@openciv2.web.hd_note
+新的美術圖像，不需要原版檔案
+@@openciv2.web.classic
+經典圖形
+@@openciv2.web.classic_note
+原版的圖像，取自您的 Civilization II
 @@openciv2.web.add_original
 經典圖形需要原版 Civilization II 的檔案，而此瀏覽器中的遊戲沒有這些檔案。請選擇您的 Civilization II Multiplayer Gold Edition：遊戲已有的檔案會保留。
 @@openciv2.web.add_back
-返回遊戲
+返回
 @@openciv2.web.added
 已加入 %s 個原版遊戲的檔案。
 @@openciv2.web.add_no_pictures
-這些檔案中沒有原版的圖像（TERRAIN1.GIF、Tiles.dll 等）：請選擇另一份遊戲，或返回遊戲。
+這些檔案中沒有原版的圖像（TERRAIN1.GIF、Tiles.dll 等）：請選擇另一份遊戲，或返回。
 @@openciv2.web.choose
 選擇您的遊戲...
 @@openciv2.web.choose_folder

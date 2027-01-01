@@ -69,8 +69,6 @@ Die Fehler des Originalspiels beheben
 Grafik
 @@openciv2.graphics.classic_note
 Klassische Grafik: die Bilder des Originals. Ohne Häkchen: HD-Grafik, neue Grafiken für die Karte, in der vollen Auflösung des Bildschirms.
-@@openciv2.graphics.sharp_note
-Scharfe Schrift und Oberfläche: Text, Menüs und Bedienelemente in der vollen Auflösung des Bildschirms (die Bilder vergrößert).
 @@openciv2.graphics.need_original
 Klassische Grafik braucht die Originaldateien von Civilization II: ohne sie ist die HD-Grafik immer eingeschaltet.
 @@openciv2.graphics.classic
@@ -105,6 +103,8 @@ Die Originaldateien suchen ...
 HD-Grafik behalten
 @@openciv2.locate.kept
 Ohne die Originaldateien bleibt die klassische Grafik ausgeschaltet: Das Spiel läuft mit HD-Grafik weiter.
+@@openciv2.locate.no_pictures
+Diese Dateien enthalten die Bilder des Originals nicht (TERRAIN1.GIF, Tiles.dll und die anderen): Wählen Sie eine andere Kopie des Spiels.
 @@openciv2.locate.cannot
 Diese Version des Spiels kann sie nicht kopieren: Kopieren Sie die Dateien des Originalspiels in den Ordner des Spiels und setzen Sie dann das Häkchen bei klassischer Grafik erneut.
 @@openciv2.rules.title
@@ -329,7 +329,7 @@ Kopieren
 @@openciv2.setup.cancel
 Abbrechen
 @@openciv2.setup.original_stopped
-Das Kopieren wurde abgebrochen: Das Spiel läuft mit HD-Grafik weiter.
+Das Kopieren wurde abgebrochen.
 @@openciv2.setup.music_image
 dem CD-Abbild %s
 @@openciv2.setup.music_cd
@@ -380,16 +380,22 @@ Beenden
 Wählen
 @@openciv2.web.loading
 Wird geladen ...
-@@openciv2.web.click_play
-Zum Spielen klicken
+@@openciv2.web.hd
+HD-Grafik
+@@openciv2.web.hd_note
+neue Grafiken, keine Originaldateien nötig
+@@openciv2.web.classic
+Klassische Grafik
+@@openciv2.web.classic_note
+die Bilder des Originals, aus Ihrem Exemplar von Civilization II
 @@openciv2.web.add_original
 Klassische Grafik braucht die Originaldateien von Civilization II, die das Spiel in diesem Browser nicht hat. Wählen Sie Ihre Kopie von Civilization II Multiplayer Gold Edition: Die Dateien, die das Spiel schon hat, bleiben erhalten.
 @@openciv2.web.add_back
-Zurück zum Spiel
+Zurück
 @@openciv2.web.added
 %s Dateien des Originalspiels hinzugefügt.
 @@openciv2.web.add_no_pictures
-Diese Dateien enthalten die Bilder des Originals nicht (TERRAIN1.GIF, Tiles.dll und die anderen): Wählen Sie eine andere Kopie des Spiels, oder kehren Sie zum Spiel zurück.
+Diese Dateien enthalten die Bilder des Originals nicht (TERRAIN1.GIF, Tiles.dll und die anderen): Wählen Sie eine andere Kopie des Spiels, oder gehen Sie zurück.
 @@openciv2.web.choose
 Spiel wählen ...
 @@openciv2.web.choose_folder

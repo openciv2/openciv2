@@ -8,14 +8,15 @@
  *   Bug fixes            "Fix the original game's bugs" (docs/BUGS.md:
  *                        FixBugs=, on by default; each fix's own Fix.B<n>=
  *                        in CIV.INI wins over it);
- *   Graphics             "Classic graphics" (the original's pictures;
- *                        unticked: HD graphics, docs/HD-GRAPHICS.md; the
- *                        default HD_BY_DEFAULT's, src/platform/options.c),
- *                        sharp text and interface (on by default);
+ *   Graphics             on Android only: "Classic graphics" (the original's
+ *                        pictures; unticked: HD graphics, docs/HD-GRAPHICS.md);
+ *                        elsewhere the start screen asks
+ *                        (src/platform/start_screen.c, src/web/main.js);
  *   Screen scale         Automatic or 1 to 4 (full screen is no setting:
  *                        Alt+Enter, remembered, src/platform/main.c);
  *   Rule changes, Limits (EXTRAS.md "Rule changes");
- *   Interface additions, Colours and messages (the colour correction, the
+ *   Interface additions (sharp text and interface among them, on by
+ *                        default: from the next start), Colours and messages (the colour correction, the
  *                        messages shown on the map).
  *   Language             of OpenCiv2's own texts (src/include/lang.h,
  *                        docs/TRANSLATING.md): Auto, English, the data
@@ -260,7 +261,7 @@ static int at_start_read;
 
 /* What the environment or the command line set wins over the choices
    (src/platform/main.c, hd.c): a line saying so, for which (1 the bug
-   fixes, 2 the graphics), "" if none. */
+   fixes, 2 the graphics, 3 sharp text and interface), "" if none. */
 static void overrides(int which, char *out, int n)
 {
     const char *c = getenv("CIV2_CLASSIC"), *a = getenv("CIV2_HD_ARG"), *e = getenv("CIV2_HD");
@@ -276,7 +277,7 @@ static void overrides(int which, char *out, int n)
         what[count++] = "CIV2_CLASSIC";
     if (which == 2 && ((a && *a) || (e && *e)))
         what[count++] = a && *a ? "--hd" : "CIV2_HD";
-    if (which == 2 && ((sa && *sa) || (se && *se)))
+    if (which == 3 && ((sa && *sa) || (se && *se)))
         what[count++] = sa && *sa ? "--sharp" : "CIV2_SHARP";
     out[0] = 0;
     for (k = 0; k < count; k++) {
@@ -364,18 +365,22 @@ static int find_original(void)
     return r > 0;
 }
 
-/* Graphics: Classic graphics, sharp text and interface.  (Full screen is
-   no setting: Alt+Enter switches it, and the game starts as it was left,
-   src/platform/main.c.)  1 if changed. */
+/* Whether the graphics are chosen here: where no start screen asks for them
+   before the game (Android: port_main.c). */
+static int graphics_in_settings(void)
+{
+    const char *v = getenv("CIV2_GRAPHICS_SETTING");
+    return v && *v && *v != '0';
+}
+
+/* Graphics: Classic graphics.  1 if changed. */
 static int page_graphics(Choices *c)
 {
     char note[200];
-    int result;
-    Choices was = *c;
+    int was = c->hd;
     Dialog d(0x4000);
     dialog_begin(d, extras_text("graphics.title"), 480);
     paragraph(d, extras_text("graphics.classic_note"), 1);
-    paragraph(d, extras_text("graphics.sharp_note"), 0);
     if (plat_graphics_forced())
         paragraph(d, extras_text("graphics.need_original"), 0);
     paragraph(d, extras_text("options.next_start"), 0);
@@ -383,21 +388,15 @@ static int page_graphics(Choices *c)
     if (note[0])
         paragraph(d, note, 0);
     d.add_checkbox_option(extras_text("graphics.classic"), 0, !c->hd);
-    d.add_checkbox_option(extras_text("graphics.sharp"), 1, c->sharp);
-    result = d.show_modal(0);
-    if (result != 0)
+    if (d.show_modal(0) != 0)
         return 0;
-    if ((d.option_is_checked(1) != 0) != c->sharp) {
-        c->sharp = d.option_is_checked(1) != 0;
-        c->sharp_set = 1;
-    }
     /* (without the original's pictures: Classic graphics once they are
        found; HD graphics until then) */
     if (d.option_is_checked(0) && c->hd && (!plat_graphics_forced() || find_original()))
         c->hd = 0;
     else if (!d.option_is_checked(0))
         c->hd = 1;
-    return memcmp(&was, c, sizeof was) != 0;
+    return c->hd != was;
 }
 
 /* Screen scale: Automatic (Scale=0) or 1 to
@@ -472,18 +471,28 @@ static void page_limits(Choices *c)
         snprintf(c->limit[i], 16, "%s", values[i]);
 }
 
-/* Interface additions. */
+/* Interface additions, and sharp text and interface (from the next start:
+   offer_restart). */
 static void page_interface(Choices *c)
 {
+    char note[200];
     int i;
     Dialog d(0x4000);
     dialog_begin(d, extras_text("interface.title"), 600);
     paragraph(d, extras_text("interface.intro"), 1);
+    overrides(3, note, sizeof note);
+    if (note[0])
+        paragraph(d, note, 0);
     d.set_columns(2);
     for (i = 0; i < NEXTRAS; i++)
         d.add_checkbox_option(label("extra.", extras[i].key), i, c->extra[i]);
+    d.add_checkbox_option(extras_text("graphics.sharp"), NEXTRAS, c->sharp);
     if (d.show_modal(0) != 0)
         return;
+    if ((d.option_is_checked(NEXTRAS) != 0) != c->sharp) {
+        c->sharp = !c->sharp;
+        c->sharp_set = 1;
+    }
     for (i = 0; i < NEXTRAS; i++)
         c->extra[i] = d.option_is_checked(i) != 0;
 }
@@ -580,7 +589,8 @@ void options_dialog(void)
             dialog_begin(d, extras_text("options.title"), 360);
             d.add_line(extras_text("options.kept"), -1, -1, -1, 0);
             d.add_option(extras_text("options.fixes"), P_FIXES, 0);
-            d.add_option(extras_text("options.graphics"), P_GRAPHICS, 0);
+            if (graphics_in_settings())
+                d.add_option(extras_text("options.graphics"), P_GRAPHICS, 0);
             d.add_option(extras_text("options.scale"), P_SCALE, 0);
             d.add_option(extras_text("options.rules"), P_RULES, 0);
             d.add_option(extras_text("options.limits"), P_LIMITS, 0);
@@ -634,6 +644,8 @@ void options_dialog(void)
             /* at once: the additions and the rules read again */
             write_choices(&now, &was);
             extras_load();
+            if (now.sharp != was.sharp)
+                offer_restart(&now);
         }
     }
 }

@@ -31,7 +31,7 @@
 import {writeFileSync, readFileSync, mkdirSync, rmSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {inflateSync} from 'node:zlib';
-import {ROOT, WEB, serve, browser, tmpDir, settler} from './cdp.mjs';
+import {ROOT, WEB, serve, browser, tmpDir, settler, clickPlay} from './cdp.mjs';
 
 const OUT = join(ROOT, 'run', 'web-start');
 // a later visit's start, the start screen having fetched what it waits for:
@@ -167,13 +167,13 @@ async function main() {
     // the start screen as shown: its controls laid out, no sideways scrolling
     const startScreen = () => evaluate(`(() => { const on = (id) => { const e = document.getElementById(id);
             return !!e && e.getClientRects().length > 0; };
-        return {start: !!window.civ2Start, play: on('play'), exp: on('export-saves'), imp: on('import-label'),
+        return {start: !!window.civ2Start, play: on('play-hd') && on('play-classic'), exp: on('export-saves'), imp: on('import-label'),
                 add: on('add'), choose: on('choose'), language: !!document.getElementById('language'),
                 saves: !!document.getElementById('saves-open'), backdrop: getComputedStyle(document.getElementById('front')).backgroundImage,
                 wide: document.documentElement.scrollWidth > innerWidth,
-                text: document.getElementById('play').textContent, focus: document.activeElement && document.activeElement.id}; })()`);
+                text: document.getElementById('play-hd').firstChild.data + '/' + document.getElementById('play-classic').firstChild.data, focus: document.activeElement && document.activeElement.id}; })()`);
     const startOk = (st) => st.start && st.play && st.exp && st.imp && !st.add && !st.choose && !st.language && !st.saves &&
-        !st.wide && st.text === 'Click to play' && /title\.webp/.test(st.backdrop);
+        !st.wide && st.text === 'HD Graphics/Classic Graphics' && /title\.webp/.test(st.backdrop);
     const menuShown = () => evaluate('(() => { const c = document.getElementById("screen");' +
         ' const d = c.getContext("2d").getImageData(c.width - 4, c.height >> 1, 1, 1).data; return d[0] + d[1] + d[2] > 0; })()');
     // (the start screen: nothing of the preload shown, no progress bar nor percentage)
@@ -234,7 +234,7 @@ async function main() {
         // the first visit: the start screen, at a desktop's width and a
         // phone's, the site slow (some 4 MB/s) until the click's bar has
         // moved: what a start waits for fetched while it is shown, its
-        // progress under Click to play
+        // progress under its buttons
         await send('Network.emulateNetworkConditions', {offline: false, latency: 20, downloadThroughput: 4e6, uploadThroughput: 4e6});
         await send('Page.navigate', {url});
         await waitFor('window.civ2Start', 10000, 'the start screen');
@@ -252,7 +252,7 @@ async function main() {
         let st = await startScreen();
         log('the start screen: ' + JSON.stringify(st));
         await shot('00-start');
-        if (!startOk(st) || st.focus !== 'play')
+        if (!startOk(st) || st.focus !== 'play-hd')
             throw new Error('the start screen is not as it should be');
         await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
         await sleep(300);
@@ -271,8 +271,8 @@ async function main() {
             const start = AudioBufferSourceNode.prototype.start;
             AudioBufferSourceNode.prototype.start = function (...a) { P.started++; return start.apply(this, a); };
         })()`);
-        // Click to play, with the mouse: the bar at once
-        const at = await evaluate('(() => { const r = document.getElementById("play").getBoundingClientRect();' +
+        // HD Graphics, with the mouse: the bar at once
+        const at = await evaluate('(() => { const r = document.getElementById("play-hd").getBoundingClientRect();' +
                                   ' return [r.x + r.width / 2, r.y + r.height / 2]; })()');
         const watched = await watchStart('03-first');
         const t0 = performance.now();
@@ -444,6 +444,39 @@ async function main() {
         if (!await menuShown())
             throw new Error('no main menu at the early start');
         await shot('07-early-menu');
+        // downloads that break off: each of the site's files once, all asked for
+        // again; then one of the game's texts for good: the start fails and says
+        // so (the game cannot run without it), the start screen again
+        for (const lost of ['', 'LABELS.TXT']) {
+            await evaluate('window.civ2Flush && window.civ2Flush()');
+            const {identifier} = await send('Page.addScriptToEvaluateOnNewDocument', {source: `{
+                const real = window.fetch, seen = new Set();
+                window.civ2Broken = 0;
+                window.fetch = (u, ...a) => {
+                    const lost = ${JSON.stringify(lost)}, k = String(u);
+                    if (lost ? k.includes(lost) : /^(data|hd)\\/|civ2\\.wasm/.test(k) && !seen.has(k)) {
+                        seen.add(k);
+                        window.civ2Broken++;
+                        return Promise.reject(new TypeError('Failed to fetch'));
+                    }
+                    return real(u, ...a);
+                };
+            }`});
+            await send('Page.navigate', {url});
+            await clickPlay(send);
+            if (!lost) {
+                await waitFor('window.civ2Timing && window.civ2Timing.frame', 120000, 'the start after broken downloads');
+                await settle(3000, 60000);
+                if (!await menuShown())
+                    throw new Error('no main menu after broken downloads');
+            } else {
+                await waitFor('/LABELS/.test(window.civ2Status || "") && !document.getElementById("start").hidden',
+                              60000, 'the start screen saying a text did not come');
+                await shot('08-text-lost');
+            }
+            log(`downloads broken off (${lost || 'each once'}): ${await evaluate('window.civ2Broken')}; ${await evaluate('window.civ2Status')}`);
+            await send('Page.removeScriptToEvaluateOnNewDocument', {identifier});
+        }
         if (errors.length)
             throw new Error('the page threw');
         log('ok: ' + OUT);

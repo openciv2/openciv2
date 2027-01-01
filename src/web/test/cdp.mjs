@@ -232,19 +232,21 @@ export async function browser(profile, size = [1280, 800], origin = null, gestur
     return {proc, send, on: (l) => listeners.push(l), close: async () => { ws.close(); proc.kill(); await exited; }};
 }
 
-// The page's start screen (main.js: showStart) waited for, then its Click to
-// play clicked: the game starts (send: browser()'s; ms: how long to wait)
-export async function clickPlay(send, ms = 60000) {
+// The page's start screen (main.js: showStart) waited for, then the
+// graphics chosen last clicked (which: play-hd or play-classic, that one): the
+// game starts (send: browser()'s; ms: how long to wait)
+export async function clickPlay(send, ms = 60000, which = null) {
     const end = performance.now() + ms;
     while (performance.now() < end) {
         const r = await send('Runtime.evaluate', {returnByValue: true, expression:
-            '(() => { const b = document.getElementById("play"); if (!window.civ2Start || !b || b.disabled) return false;' +
+            `(() => { const b = document.querySelector("${which ? '#' + which : '#modes .chosen'}"); if` +
+            ' (!window.civ2Start || !b || b.disabled) return false;' +
             ' b.click(); return true; })()'}).catch(() => null);
         if (r && r.result && r.result.value)
             return;
         await new Promise((r) => setTimeout(r, 100));
     }
-    throw new Error('no start screen (its Click to play)');
+    throw new Error('no start screen (its HD Graphics and Classic Graphics)');
 }
 
 // The page's picture: a hash of its canvas's pixels (every 7th), 0 before

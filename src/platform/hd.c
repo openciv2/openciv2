@@ -1525,15 +1525,15 @@ static void warm_panel(Bitmap *b)
    window's colour round it): with HD graphics, the pack's picture covering
    the whole rectangle l, t, r, bot of the DC (the window's client, its
    proportions kept, cropped evenly), within the DC's clip.  1: drawn. */
-int hd_dc_cover(DC *dc, void *bits, int l, int t, int r, int bot)
+/* Picture pid over dc's l, t, r, bot, its proportions kept, cropped evenly. */
+static int cover(DC *dc, int pid, int l, int t, int r, int bot)
 {
-    Bitmap *src = bmp_of_bits(bits), *b;
+    Bitmap *b;
     Region rg = {0, 0, NULL};
     const uint32_t *px;
-    int d = hd_density, ox, oy, pid, k, pw, ph, W, H, cx, cy;
+    int d = hd_density, ox, oy, k, pw, ph, W, H, cx, cy;
     Entry *a;
-    if (!hd_on || !hd_art || !dc || plat_dc_off(dc) || !src || !src->hd_sheet[0] || strncmp(src->hd_sheet, "resource/tiles.dll/gifs/90", 27) ||
-        !(pid = find(src->hd_sheet)) || !(b = dc_target(dc)) || !hd_bitmap_want_plane(b) || !plane(b))
+    if (!(b = dc_target(dc)) || !hd_bitmap_want_plane(b) || !plane(b))
         return 0;
     a = entries + pid - 1;
     ox = dc->is_memory ? 0 : dc->origin.x;
@@ -1578,6 +1578,16 @@ int hd_dc_cover(DC *dc, void *bits, int l, int t, int r, int bot)
     }
     rgn_free(&rg);
     return 1;
+}
+
+int hd_dc_cover(DC *dc, void *bits, int l, int t, int r, int bot)
+{
+    Bitmap *src = bmp_of_bits(bits);
+    int pid;
+    if (!hd_on || !hd_art || !dc || plat_dc_off(dc) || !src || !src->hd_sheet[0] ||
+        strncmp(src->hd_sheet, "resource/tiles.dll/gifs/90", 27) || !(pid = find(src->hd_sheet)))
+        return 0;
+    return cover(dc, pid, l, t, r, bot);
 }
 
 void hd_resource_loaded(void *bits, int id)
@@ -2439,6 +2449,27 @@ static void close_art(void)
     nentries = nmade = 0;
     decoded_bytes = 0;
     hd_art = 0;
+}
+
+void hd_start_init(int scale)
+{
+    char dir[1100];
+    const char *test = getenv("CIV2_TEST_SHARP");
+    int sharp = plat_replay ? (test && atoi(test) >= 1 ? atoi(test) : -1) : sharp_wanted(0);
+    close_art();
+    if (!sharp)
+        sharp = scale;
+    hd_density = sharp > 4 ? 4 : sharp > 1 ? sharp : 1;
+    snprintf(dir, sizeof dir, "%s/hd", plat_data_dir);
+    hd_art = !(plat_replay && sharp < 1) && load_pictures(dir, 0) > 0;
+    hd_on = hd_art || hd_density > 1;
+}
+
+int hd_start_cover(void *hdc, int w, int h)
+{
+    DC *dc = dc_get(hdc);
+    int pid = hd_art && dc && !plat_dc_off(dc) ? find("resource/tiles.dll/gifs/90") : 0;
+    return pid && cover(dc, pid, 0, 0, w, h);
 }
 
 void hd_init(int classic, int unit_test, int scale)

@@ -11,7 +11,9 @@
 # (the fixes are chosen apart from the graphics); then a saved game loaded,
 # its map in HD.  The install's other files are there (its .DAT files,
 # text, rules, sounds).
-# test: CIV2_NO_GRAPHICS=1 CIV2_TEST_OPTIONS=1 CIV2_TEST_EXTRAS=1 CIV2_TEST_FULL=640x480
+# (the Graphics page is Android's: CIV2_GRAPHICS_SETTING; elsewhere the start
+# screen asks, x-start-screen.txt)
+# test: CIV2_GRAPHICS_SETTING=1 CIV2_NO_GRAPHICS=1 CIV2_TEST_OPTIONS=1 CIV2_TEST_EXTRAS=1 CIV2_TEST_FULL=640x480
 wait 8000
 shot nio-a-mainmenu
 key Down Down Down Down Down Down Down Down
@@ -27,7 +29,7 @@ key Down                    # Graphics
 key Return
 wait 1000
 shot nio-d-graphics
-click 100 319               # Classic graphics: ticked
+click 100 303               # Classic graphics: ticked
 wait 500
 shot nio-e-graphics-ticked
 key Return                  # OK: the original's files needed
@@ -42,7 +44,7 @@ wait 1000
 key Return                  # Graphics again: Classic graphics unticked
 wait 1000
 shot nio-h-graphics-again
-click 100 319               # Classic graphics: ticked
+click 100 303               # Classic graphics: ticked
 key Return
 wait 1000
 key Return                  # Find the original files...: not in a test run

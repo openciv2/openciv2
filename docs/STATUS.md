@@ -88,11 +88,11 @@ and `x-no-install2.txt` play without the install's pictures, `.DAT` files, text,
 graphics, which are always on without the original's pictures (no Classic graphics, no
 original look: by design only the original's look with its install, or HD with or without it;
 the bug fixes, additions and rule changes are chosen apart from the graphics, so the original's
-rules play without the install too; `x-no-install-options.txt` shows Settings saying so,
-and ticking Classic graphics there opening the dialog that offers to find the original's files
-and copy them in, as the set-up does).  HD graphics are OpenCiv2's default (where `CIV.INI` has
+rules play without the install too; `x-no-install-options.txt` shows Android's
+Settings saying so, `x-start-screen.txt` the desktop's start screen, whose *Classic Graphics* asks
+for the original's files and copies them in, as the set-up does).  HD graphics are OpenCiv2's default (where `CIV.INI` has
 no `Graphics=`: `HD_BY_DEFAULT`, natively and in the browser), the original's look an option
-(Classic graphics in Settings; always in replays unless `CIV2_TEST_HD`, with `CIV2_CLASSIC=1`
+(*Classic Graphics* on the start screen; always in replays unless `CIV2_TEST_HD`, with `CIV2_CLASSIC=1`
 and in a build without the art).  The sound effects are
 OpenCiv2's own with HD graphics, and with Classic graphics where the game lacks them (`data/native/sound`: 78, public domain, CC0:
 openciv2/openciv2-assets, fetched by `make own-assets`; decoded
@@ -124,9 +124,9 @@ hd-art`, which the builds run first; the files it is built from and the result c
 native and browser downloads of the release at run time are gone.
 The browser version starts as the desktop game does without the original's files: a first
 visit plays at once from an empty game folder, HD graphics and OpenCiv2's own files, to the main
-menu, after its start screen (*Click to play*, which starts the sound, and the saves' export and
-import), which fetches what the game needs while it waits; the player's copy, for
-Classic graphics, is chosen in Settings > Classic graphics
+menu, after its start screen (*HD Graphics* and *Classic Graphics*, whose click starts the sound, and
+the saves' export and import), which fetches what the game needs while it waits; the player's copy
+is asked for by *Classic Graphics*
 ([BROWSER.md](BROWSER.md#the-start-no-copy-of-the-game-needed)).
 
 Reads of locals the 1997 code never initialises are the main source of

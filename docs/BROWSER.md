@@ -35,7 +35,9 @@ relay there: network games need `?relay=` pointing at one of your own (Network g
 ## The start: no copy of the game needed
 
 A visit opens on the start screen: the game's main window backdrop (`hd/title.webp`, the HD art's
-picture the main menu shows) with a small dialog over it: *Click to play* (Enter or Space too),
+picture the main menu shows) with a small dialog over it: *HD Graphics* and
+*Classic Graphics* (the one chosen last marked: Enter or Space starts it;
+[EXTRAS.md](EXTRAS.md#the-start-screen)),
 *Export saves* and *Import saves* (below: [Saved games](#saved-games)). Browsers let a page make no
 sound until it is clicked or typed at; the start screen's click starts the page's audio
 (`main.js`: `startAudio`, its context handed to `host.js`), so the opening menu's music is heard
@@ -70,8 +72,9 @@ meanwhile are read again at the start (`src/web/test/start.mjs` checks that noth
 before the click, the bar or line after an early one, every frame of the page from the click to the
 game's picture, and a later visit's first frame within 6 s of the key, the art fetched before it).
 
-Your copy of the original is chosen in the game: Settings, Classic graphics ticked, *Find the
-original files...* (below).
+Your copy of the original is asked for when you choose *Classic Graphics* (below).  A download
+that breaks off is tried again a few times; where one the game cannot do without does not come, the
+start screen says so.
 
 ## Phones and tablets
 
@@ -84,7 +87,7 @@ interface a little over half the size. Sideways it gets 999x480 (the page's side
 rows), where before it was 1266x585, the city window's lower buttons (*Exit* among them) then
 below the screen. Settings' Scale, when set,
 is kept as before; computers and larger tablets are as before. Sideways is better: the game's
-windows were made for a landscape screen. *Click to play* also asks for full screen, where the
+windows were made for a landscape screen. The start screen's buttons also ask for full screen, where the
 browser can (not Safari on an iPhone), and then turns a phone sideways where the browser lets it
 (Chrome on Android); the system's Back or the browser's own gesture leaves it.
 
@@ -102,8 +105,8 @@ to zoom the map (its View menu's zoom works).
 ## Your copy of the game
 
 For Classic graphics, the original's look, the game needs your copy of Civilization II
-Multiplayer Gold Edition. In the game's Settings, Classic graphics ticked, *Find the original
-files...* (below) shows the page's panel for it over the game: *Choose your game...* offers *A folder* (the installed game, or the CD) or *A file* (a `.zip` of the folder,
+Multiplayer Gold Edition. *Classic Graphics* on the start screen asks for it where this browser has not got it yet:
+*Choose your game...* offers *A folder* (the installed game, or the CD) or *A file* (a `.zip` of the folder,
 or a disc image's `.cue` and `.bin`); any of them can be dropped on the page too. The page then says
 what was chosen (e.g. *Folder: Civ2 (412 files)*, *Disc image: CIV2.cue + CIV2.bin*) and how the
 copy is going. Any of these works:
@@ -219,26 +222,21 @@ so that a language changed in the game is the one the page is loaded again in.
 ## How to play: Settings
 
 How to play is chosen in the game, as natively: *Settings*, the main menu's last choice
-([EXTRAS.md](EXTRAS.md#settings)): the bug fixes, Classic graphics (unticked, the
-default: HD graphics, the art fetched from the site; ticked: the original's pictures), sharp text and interface, the rule changes and limits, and the interface additions
+([EXTRAS.md](EXTRAS.md#settings)): the bug fixes, sharp text and interface, the rule changes and limits, and the interface additions
 with the colour correction and the messages shown on the map.  They are kept in the game's
 `CIV.INI` (`[OpenCiv2]`, the same keys as natively) in the browser's storage.  Those that take
-effect when the game starts again (the graphics, the language) offer *Restart now*: the page is loaded again,
+effect when the game starts again (sharp text, the language) offer *Restart now*: the page is loaded again,
 straight into the game, not stopping at the start screen (without `?hd` or `?sharp`, which would
 win over them; `?lang=` as the game's language now).  Full screen is
 not there: the browser has its own (F11).
 
-Where the game's files lack the original's pictures (the start without a copy, or a game set up from files without them),
-*Classic graphics* ticked opens the dialog that offers to find the original's files
-([EXTRAS.md](EXTRAS.md#classic-graphics-without-the-original-files)); its *Find the original
-files...* (the game's `host_add_original`, `src/web/main.js`: `addOriginal`) shows the page's
-panel for it over the game, with a note and *Back to the game*: the same *Choose your game...* (a folder,
-a `.zip` of it, the CD or a disc image, or dropped there) adds the files the game lacks (any
-case; a CD or disc image set up into memory first, as at a first visit) to its files and to this
-browser's storage, its own files (saved games, `CIV.INI`) kept.  When they then have the
-original's pictures the game comes back with *Restart now* offered (Classic graphics from the
-reload); otherwise the page says the files lack them, and *Back to the game* returns with HD
-graphics kept.
+The graphics are chosen on the start screen.  *Classic Graphics* where the game's files lack the
+original's pictures (the start without a copy, or a game set up from files without them) shows the
+panel for your copy (`src/web/main.js`: `addOriginal`), with *Back* to the start screen: a folder, a
+`.zip` of it, the CD or a disc image, or any of them dropped there, adds the files the game lacks (any
+case; a CD or disc image set up into memory first) to this browser's storage, its own files (saved
+games, `CIV.INI`) kept, and the game starts with Classic graphics; where they lack the original's
+pictures the panel says so and asks again.
 
 ## HD graphics
 

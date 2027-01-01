@@ -64,8 +64,8 @@ function findGame(files) {
 async function importFiles(store, files, progress = null) {
     let found = findGame(files);
     // (a game of OpenCiv2's own files only, played already: the copy added
-    // to it, the player's saved games and settings kept, as Settings'
-    // Classic graphics adds it: ownGame)
+    // to it, the player's saved games and settings kept, as the start
+    // screen's Classic Graphics adds it: ownGame)
     const own = await ownGame(store) && await store.count() > 0;
     if (typeof found === 'string') {
         const disc = findDisc(files);
@@ -82,7 +82,7 @@ async function importFiles(store, files, progress = null) {
         }
     }
     if (own) {
-        const n = await mergeFiles(store, null, found.files);
+        const n = await mergeFiles(store, found.files);
         status(t('web.added', n));
         return true;
     }
@@ -184,11 +184,10 @@ function setupFromDisc(store, files, disc, into = null) {
     });
 }
 
-// ---- the original's files, later: Settings' Classic graphics ----
+// ---- the original's files, for the start screen's Classic Graphics ----
 
-// While the page's panel is shown for them over a running game
-// (host_add_original: addOriginal): {store, fs, resolve}; the files chosen
-// go to addChosen then
+// While the page's panel is shown for them (addOriginal): {store, resolve};
+// the files chosen go to addChosen then
 let adding = null;
 
 // A game of OpenCiv2's own files, without a copy of the original (the
@@ -200,19 +199,15 @@ async function ownGame(store) {
 }
 
 // The files of the player's copy ([{name, data|file}], under the game's
-// folder) the game lacks (any case), put into the running game's files (fs;
-// null: not running) and kept in the store, -> how many
-async function mergeFiles(store, fs, files) {
-    const have = new Set(fs ? [...fs.files.keys()].filter((k) => k.startsWith(GAME + '/'))
-        .map((k) => k.slice(GAME.length + 1).toUpperCase()) : (await store.keys()).map((k) => k.toUpperCase()));
+// folder) the kept game lacks (any case), kept in the store, -> how many
+async function mergeFiles(store, files) {
+    const have = new Set((await store.keys()).map((k) => k.toUpperCase()));
     const added = [];
     let batch = [], size = 0;
     for (const f of files) {
         if (have.has(f.name.toUpperCase()) || /\.log$/i.test(f.name))
             continue;
         const data = f.data || new Uint8Array(await f.file.arrayBuffer());
-        if (fs)
-            fs.put(GAME + '/' + f.name, data);
         batch.push([f.name, data, Date.now()]);
         added.push(f.name);
         size += data.length;
@@ -235,7 +230,7 @@ async function mergeFiles(store, fs, files) {
 // at a first visit); the game's own files kept.  Done when the game's
 // files then have the original's pictures (hasOriginalPictures).
 async function addChosen(files) {
-    const {store, fs} = adding;
+    const {store} = adding;
     try {
         let found = findGame(files);
         if (typeof found === 'string') {
@@ -249,9 +244,8 @@ async function addChosen(files) {
                 return;
             found = {files: made};
         }
-        const n = await mergeFiles(store, fs, found.files);
-        const names = [...fs.files.keys()].filter((k) => k.startsWith(GAME + '/')).map((k) => k.slice(GAME.length + 1));
-        if (!hasOriginalPictures(names)) {
+        const n = await mergeFiles(store, found.files);
+        if (!hasOriginalPictures(await store.keys())) {
             status(t('web.add_no_pictures'));
             return;
         }
@@ -277,14 +271,12 @@ function front(panel) {
         $('loading').hidden = true;
 }
 
-// host_add_original (the game's Settings, Classic graphics ticked
-// without the original's files: Find the original files...): the panel
-// choosing them shown over the game, the game's own files kept, -> 1 the
-// game's files have the original's pictures now, 0 not (Back to the game)
-function addOriginal(store, fs) {
+// Classic Graphics chosen where this browser has none of the original's
+// files: the panel choosing them, the kept files (saved games, CIV.INI)
+// left as they are, -> 1 they have the original's pictures now, 0 not (Back)
+function addOriginal(store) {
     return new Promise((resolve) => {
-        adding = {store, fs, resolve};
-        $('game').hidden = true;
+        adding = {store, resolve};
         front('add');
         $('chosen').hidden = true;
         $('add-back').onclick = () => endAdding(0);
@@ -298,9 +290,6 @@ function endAdding(r) {
     const a = adding;
     adding = null;
     window.civ2Adding = false;
-    front(null);
-    $('game').hidden = false;
-    $('screen').focus();
     a.resolve(r);
 }
 
@@ -342,6 +331,26 @@ async function zipFiles(file) {
     status(t('web.reading', file.name));
     // (each file read from the archive when it is kept: unzipBlob)
     return unzipBlob(file);
+}
+
+// get(), and again a few times where the connection broke off (fetch's and a
+// body's TypeError; an answer, a 404 say, is none): one small file lost
+// must not stop a game
+async function persist(what, get) {
+    for (const ms of [200, 600, 1500]) {
+        try {
+            return await get();
+        } catch (e) {
+            if (!(e instanceof TypeError))
+                throw e;
+            await new Promise((done) => setTimeout(done, ms));
+        }
+    }
+    try {
+        return await get();
+    } catch (e) {
+        throw new Error(what + ': ' + e.message);
+    }
 }
 
 async function fetchGz(url) {
@@ -629,8 +638,8 @@ function fromSite() {
                 return WebAssembly.compile(await r.arrayBuffer());
             }
         };
-        siteP = {wasm: mark('wasm', compile()),
-                 fonts: mark('fonts', Promise.all([fetchGz('data/fonts_win.bin.gz'), fetchGz('data/fonts_win_aa.bin.gz')]))};
+        siteP = {wasm: mark('wasm', persist('civ2.wasm', compile)),
+                 fonts: mark('fonts', Promise.all(['data/fonts_win.bin.gz', 'data/fonts_win_aa.bin.gz'].map((u) => persist(u, () => fetchGz(u)))))};
         // (a failure is met where it is awaited)
         for (const p of Object.values(siteP))
             p.catch(() => {});
@@ -652,7 +661,7 @@ function once(url, get, counted = false) {
             loads.files.set(url, false);
             loadsMoved();
         }
-        p = get(url).then((v) => {
+        p = persist(url, () => get(url)).then((v) => {
             if (counted) {
                 loads.files.set(url, true);
                 loads.bytes += v ? v.byteLength || 0 : 0;
@@ -906,7 +915,22 @@ function firstStartBar() {
 // (the backdrop over a game that draws only black: at most this long)
 const PICTURE_MS = 15000;
 
+// (what it waits for not come, or an error before the game runs: the start
+// screen again, saying so; the next start fetches it again)
 async function play(store) {
+    try {
+        await startGame(store);
+    } catch (e) {
+        console.error(e);
+        siteP = null;
+        running = null;
+        $('game').hidden = $('loading').hidden = true;
+        status(t('web.stopped', e.message));
+        showStart(store, true);
+    }
+}
+
+async function startGame(store) {
     // (the game files and saved games kept for good: without this the browser
     // may clear them when disk space runs low, Safari after a week unused)
     if (navigator.storage && navigator.storage.persist)
@@ -973,13 +997,10 @@ async function play(store) {
         gameIni = latin.decode(fs.get(iniPath));
     }
     // OpenCiv2's English of the game's text files the player's game lacks
-    // (data/text: the game reads them where it has none of its own)
-    try {
-        for (const [n, b] of await files.texts)
-            fs.put(DATA + '/text/' + n, b);
-    } catch (e) {
-        console.warn('OpenCiv2 texts:', e);
-    }
+    // (data/text: the game reads them where it has none of its own; it cannot
+    // run without one: where they do not come the start fails, and says so)
+    for (const [n, b] of await files.texts)
+        fs.put(DATA + '/text/' + n, b);
     // OpenCiv2's own sound effects (data/sound, some 2 MB): with HD graphics
     // all of them (sound.c plays data/sound/name.ogg first, the game's
     // Sound/NAME.WAV only for one it lacks), with Classic graphics those the
@@ -1151,7 +1172,6 @@ async function play(store) {
                               }, onPicture: shown, canvas, args, env, messageBox, codepage: gameLang.codepage,
                               stats: window.civ2Stats, relay: relayAddress,
                               onRelayUnreachable: relayUnreachable,
-                              addOriginal: () => addOriginal(store, fs),
                               audio: audioCtx,
                               // (the game's Settings' restart: the page loaded again, into the
                               // game, without what would override them, not stopping at the
@@ -1194,31 +1214,71 @@ async function gameLanguage(ini) {
     return {files, codepage: own ? parseLang(own[1]).codepage : 'windows-1252'};
 }
 
-// The start screen: Click to play (Enter or Space too), the saves exported
-// and imported
+// Whether the game would start with HD graphics as things are
+async function startsHd(store) {
+    const keys = await store.keys(), name = keys.find((k) => /^civ\.ini$/i.test(k));
+    const ini = iniOf(name ? [[name, await store.get(name)]] : []).text;
+    return hdWanted(ini, new URLSearchParams(location.search).get('hd'), hasOriginalPictures(keys)) >= 0;
+}
+
+// HD graphics or Classic ones chosen, from this start on: CIV.INI's
+// Graphics= where that changes anything; over the page's ?hd=
+async function chooseGraphics(store, hd) {
+    if (await startsHd(store) === hd)
+        return;
+    const url = new URL(location.href);
+    url.searchParams.delete('hd');
+    history.replaceState(history.state, '', url);
+    const name = (await store.keys()).find((k) => /^civ\.ini$/i.test(k));
+    const bytes = name ? (await store.get(name)).data : new Uint8Array(0);
+    await store.putMany([[name || 'CIV.INI', iniBytesSet(bytes, 'Graphics', hd ? 'HD' : 'Classic'), Date.now()]]);
+}
+
+// The start screen: HD Graphics and Classic Graphics, each starting the
+// game so (Enter or Space the one chosen last), Classic ones once the
+// original's files are there (addOriginal); the saves exported and imported
 async function showStart(store, ended = false) {
     front('start');
-    const go = () => {
-        if ($('front').hidden || $('start').hidden || $('play').disabled)
+    const hdButton = $('play-hd'), classicButton = $('play-classic'), both = [hdButton, classicButton];
+    const go = async (hd) => {
+        if ($('front').hidden || $('start').hidden || hdButton.disabled)
             return;
-        $('play').disabled = true;
+        both.forEach((b) => { b.disabled = true; });
         startAudio();
-        fullScreen();
+        try {
+            if (!hd && !hasOriginalPictures(await store.keys())) {
+                window.civ2Start = false;
+                if (!await addOriginal(store))
+                    return showStart(store);
+            } else
+                fullScreen();
+            await chooseGraphics(store, hd);
+        } catch (e) {
+            console.error(e);
+            await showStart(store, true);
+            return status(t('web.copy_failed', e.message));
+        }
         play(store);
     };
-    $('play').onclick = go;
-    // (Enter or Space anywhere on it but its other controls)
+    const last = await startsHd(store) ? hdButton : classicButton;
+    both.forEach((b) => b.classList.toggle('chosen', b === last));
+    hdButton.onclick = () => go(true);
+    classicButton.onclick = () => go(false);
+    // (Enter or Space: the button it is on, else the one chosen last; its
+    // other controls have their own)
     document.onkeydown = (e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && !$('front').hidden && !$('start').hidden &&
-            (e.target.id === 'play' || !e.target.closest('button, label, select, input, a'))) {
+        if ((e.key !== 'Enter' && e.key !== ' ') || $('front').hidden || $('start').hidden)
+            return;
+        const at = both.find((b) => b.contains(e.target));
+        if (at || !e.target.closest('button, label, select, input, a')) {
             e.preventDefault();
-            go();
+            go((at || last) === hdButton);
         }
     };
-    $('play').disabled = false;
+    both.forEach((b) => { b.disabled = false; });
     if (!ended)
         status('');
-    $('play').focus();
+    last.focus();
     window.civ2Start = true;    // (the tests)
     // (what a start waits for, fetched now: the click then starts the game at once)
     preload(store);
@@ -1229,7 +1289,7 @@ async function main() {
     await useLanguage(pageLang);
     if (!window.WebAssembly || !window.indexedDB || !window.DecompressionStream) {
         front('start');
-        $('play').disabled = true;
+        $('play-hd').disabled = $('play-classic').disabled = true;
         $('saves-row').hidden = true;
         status(t('web.no_browser'));
         return;
@@ -1361,8 +1421,8 @@ async function main() {
     if (restart)
         return play(store);
     // (else the start screen; then, at a first visit, the game from
-    // OpenCiv2's own files, HD graphics, the original's files added later
-    // for Classic graphics; at a later visit, what was kept)
+    // OpenCiv2's own files with HD graphics, or the original's files added
+    // for Classic ones; at a later visit, what was kept)
     return showStart(store);
 }
 

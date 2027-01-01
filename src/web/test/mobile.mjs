@@ -12,7 +12,7 @@
 //   - on a desktop (1280x800, no touch): the desktop as before (1280x800),
 //     no full screen asked for, a press held still the left button's (no
 //     long press);
-//   - Click to play on a phone asks for full screen, then a sideways lock
+//   - The start screen's button on a phone asks for full screen, then a sideways lock
 //     (both stubbed: a headless browser shows neither), and starts though
 //     they fail (full screen refused: no lock asked for; the lock refused);
 //   - the start screen can be zoomed (a pinch);
@@ -260,13 +260,13 @@ async function main() {
         }
         await shot('00-desktop');
 
-        // ---- a phone: Click to play's full screen refused ----
+        // ---- a phone: The start screen's button's full screen refused ----
         await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
         await send('Emulation.setDeviceMetricsOverride', LANDSCAPE);
         await send('Page.navigate', {url: url + '?stub=fs'});
         await waitFor('window.civ2Start', 30000, 'the start screen');
         check(await evaluate('matchMedia("(pointer: coarse)").matches'), 'the phone: a touch screen');
-        const playAt = () => evaluate('(() => { const r = document.getElementById("play").getBoundingClientRect();' +
+        const playAt = () => evaluate('(() => { const r = document.getElementById("play-hd").getBoundingClientRect();' +
                                       ' return [r.x + r.width / 2, r.y + r.height / 2]; })()');
         await tap(...await playAt());
         await waitFor('(window.civ2Stats || {}).hdFrames > 0', 300000, 'the game\'s first frame (full screen refused)');

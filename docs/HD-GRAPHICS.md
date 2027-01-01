@@ -4,8 +4,8 @@ OpenCiv2 can draw the game with the replacement art of
 [openciv2-assets](https://github.com/openciv2/openciv2-assets) by Peter Johnson (MIT
 licence): painted terrain, units, cities and resources at 4 to 8 times the original's
 resolution, shown at the screen's full resolution, with text drawn sharp at that resolution
-too.  It is OpenCiv2's default look; the original graphics are an option (*Classic graphics* in
-Settings).  This is a prototype: the map is done, and many of the other windows' pictures (below).
+too.  It is OpenCiv2's default look; the original graphics are an option (*Classic Graphics* on the
+start screen).  This is a prototype: the map is done, and many of the other windows' pictures (below).
 
 ## Playing with it
 
@@ -14,10 +14,8 @@ built (`make hd-art`, which `make`, `make port`, `make native`, `make windows` a
 first: `data/native/hd`, below) and packed with every release (beside the program's `data` on
 Linux and macOS, in the Windows program's resources, unpacked into its `data`, and on the
 browser version's site), so the game itself downloads nothing.  HD graphics are on by
-default: a fresh game shows them from its first start.  For the original's look, in the game's
-main menu choose *Settings*, then *Graphics*, tick *Classic graphics* and OK
-(docs/EXTRAS.md, "Settings"): the game offers to restart, which turns them off (unticked again,
-back on).  Otherwise:
+default: a fresh game shows them from its first start.  For the original's look choose *Classic
+Graphics* on the start screen (docs/EXTRAS.md, "The start screen").  Otherwise:
 
 1. The art is read from the program's data folder's `hd` (`data/native/hd`): its `pictures.txt`
    and the pictures it lists.
@@ -82,8 +80,8 @@ OpenCiv2 does not replace; with Classic graphics it is the original's as ever.  
 brings its own council videos has its High Council with HD graphics too (`council_available`,
 src/game/scenario_files.cpp).
 
-In the browser version: HD graphics by default too, *Classic graphics* unticked in the game's
-Settings (the page loads the art from its site), or `?hd=N` in the address ([BROWSER.md](BROWSER.md#hd-graphics)).
+In the browser version: HD graphics by default too, *HD Graphics* on the start
+screen (the page loads the art from its site), or `?hd=N` in the address ([BROWSER.md](BROWSER.md#hd-graphics)).
 
 ## What the art is
 
@@ -856,11 +854,10 @@ and on the browser version's site as `hd/README-portraits.md`); `THIRD-PARTY.txt
 ## Tests
 
 * The browser version: `make web-test` (`src/web/test/hd.mjs`: a first start in HD, the
-  default, the art loaded from the site; Classic graphics ticked in the game's Settings and the
-  game restarted without the art; unticked again and restarted, the art loaded as the page is
-  loaded again, then a saved game's map at a device pixel ratio of 2, checked to be drawn in HD; then
-  without the original's pictures, Classic graphics ticked: the page's panel over the game, the
-  original's files added, the restart, Classic graphics; screenshots in `run/web-hd`).
+  default, the art loaded from the site; *Classic Graphics* at the next start,
+  without the art; *HD Graphics* again, the art loaded, then a saved game's map at a device pixel ratio of 2, checked to be drawn in HD; then
+  without the original's pictures, *Classic Graphics*: the page's panel, the original's files added,
+  Classic graphics; screenshots in `run/web-hd`).
 * HD off (replays and unit tests): `make test` (11,103 cases), `make native-suite EXE=OpenCiv2` (44 PASS),
   `make test-extras` (Settings in the main menu: `x-options`).
 * Sharp text and interface: `make test-extras` runs `harness/extras/x-sharp.txt` (the main menu,

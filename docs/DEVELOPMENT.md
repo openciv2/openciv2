@@ -120,7 +120,7 @@ installed game (no `civ2.exe`, `RULES.TXT` or `CIV2.DAT`) is a failure, not a pa
    `build_port.py`'s own tests (`tests/test_replay_harness.py`, `tests/test_build_port.py`);
    `make test`.
 2. The builds: `make port`, `make native`, `make web` (without `GAME`, as CI and the release).
-3. `make test-sound`, `test-music`, `test-wonder`, `test-exit`, `test-hotseat`, `test-scenario-bot`, `test-extras`, `test-media`, then
+3. `make test-sound`, `test-music`, `test-wonder`, `test-exit`, `test-hotseat`, `test-scenario-bot`, `test-start-screen`, `test-extras`, `test-media`, then
    `harness/hd/hd-portraits.sh` (the HD script with expected results).
 4. The browser version's tests (`make web-test`'s, each its own step): unit, setup, net, start,
    smoke, hd, sound, mobile, and perf (advisory only: WARN, never a failure).
@@ -399,9 +399,9 @@ builds do not use it.
   sounds the game makes again at each start, `OpenCiv2Pictures/`, `OpenCiv2Sounds/`), the storage asked to
   be persistent (`navigator.storage.persist`).  With nothing stored the page starts the game at
   once from the empty folder (`play`: OpenCiv2's own files fill it in, HD graphics; the store's
-  `meta` `game` set to `{names: []}`, a game without the original's files); a copy chosen later
-  in Settings' *Find the original files...* is merged into it (`mergeFiles`), the player's files
-  kept.  Before it, the start screen (`showStart`: *Click to play*, whose click makes and resumes
+  `meta` `game` set to `{names: []}`, a game without the original's files); a copy chosen later,
+  for *Classic Graphics*, is merged into it (`mergeFiles`), the player's files
+  kept.  Before it, the start screen (`showStart`: *HD Graphics* and *Classic Graphics*, whose click makes and resumes
   the page's `AudioContext`, handed to `host.js` as `opts.audio`; *Export saves*, *Import
   saves*); while it is shown the page fetches and reads what a start waits for (`preload`); a click
   before that has finished shows how far, on the install's bar at a first visit
@@ -495,14 +495,14 @@ builds do not use it.
   `.zip`, which goes straight into the game, and loaded from the menu; the start screen in Esperanto and Chinese
   (`?lang=`);
   screenshots in `run/web-smoke`; then `src/web/test/hd.mjs`: a first start in HD (the default, the site's
-  art loaded), Classic graphics ticked in the game's Settings and the restart without the art
-  (`Graphics=Classic`), unticked again and `Graphics=HD` written to `CIV.INI`, the page loaded
-  again with the site's art, the game
+  art loaded), *Classic Graphics* at the next start without the art
+  (`Graphics=Classic`) and marked at the one after, then *HD Graphics* again (`Graphics=HD`) with the
+  site's art, the game
   at a device pixel ratio of 2: the canvas twice the desktop, a saved game's map in HD (41% of its
   2x2 blocks not one colour, against none for enlarged pixels), then `?hd=0`: the original
-  graphics; then the game's files without TERRAIN1.GIF and Tiles.dll (HD forced), Classic
-  graphics ticked, *Find the original files...*: the page's panel over the game, the `.zip`
-  chosen again, the missing files added, *Restart now*, Classic graphics; screenshots in `run/web-hd`.  Then
+  graphics; then the game's files without TERRAIN1.GIF and Tiles.dll (HD forced), *Classic Graphics*: the
+  panel for the files, *Back*, the panel again and the `.zip` chosen, the missing files added, the
+  game with Classic graphics; screenshots in `run/web-hd`.  Then
   `src/web/test/sound.mjs`: no looping sound left playing, the game's sounds through the page's
   WebAudio (`CIV2_TEST_AUDIO`): `harness/sound`'s replays (as `make test-sound`'s
   `tests/sound_loops_test.sh` runs them natively; their `sounds` lines in `hook.log`: what the
@@ -517,7 +517,7 @@ builds do not use it.
   it, the `CIV2.DAT` the game writes kept in the store; logs in `run/web-sound`.  Then
   `src/web/test/mobile.mjs`: a phone emulated (844x390 and 390x844 CSS px, a device pixel ratio
   of 3, touch), what the game made of the fingers read from its log (`CIV2_TRACE_MSG`): on a
-  desktop the desktop as before and no long press; *Click to play*'s full screen and sideways lock
+  desktop the desktop as before and no long press; the start screen's full screen and sideways lock
   (stubbed, refused: the game starts); the start screen zooms, the game's page does not (pinch,
   double tap, swipes); 999x480 sideways and 640x1385 upright, the canvas filling the page, nothing
   off it, a dialog moved onto the narrower desktop; taps, a long press (the right button), a drag,

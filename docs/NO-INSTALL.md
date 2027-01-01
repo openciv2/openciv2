@@ -35,7 +35,7 @@ without the `.DAT` files too, `harness/extras/x-no-install.txt` and `x-no-instal
 graphics not asked for, so on at density 1, and an HD run at density 2 each) are the regression tests: a fresh install's first start, a new game set up (its
 pictures), the world made, a city founded, its window; the autosave's advisors, tax rates,
 Civilopedia, an announcement's picture, a city's view, the spaceship, the Hall of Fame, the map
-at its largest zoom and the throne room; `x-no-install-options.txt` shows Settings
+at its largest zoom and the throne room; `x-no-install-options.txt` shows Android's Settings
 without the pictures (below): Classic graphics unticked with the note, ticked the dialog that
 offers to find the original's files, *Keep HD graphics* and its note, HD graphics kept.
 
@@ -53,21 +53,20 @@ a picture library or `civ2.exe`: `synth_missing` in `src/platform/synth.c`, at t
 * HD graphics are on whatever `Graphics=`, `--hd` / `CIV2_HD` or `GraphicsDensity=` say (the
   density as asked, else the screen's; in a replay `CIV2_TEST_HD`'s, else 1); `CIV2_CLASSIC=1`
   keeps everything else original (its bugs, none of the additions, its caption and frame);
-* Settings shows *Classic graphics* (Graphics) unticked, with the note
+* the start screen's *Classic Graphics* asks for the original's files and copies those the game
+  folder lacks into it, as the set-up does (an installed game, its CD, a `.zip` of the installed
+  folder, a disc image; in the browser the page's panel), then starts with them; not found, the
+  start screen again ([EXTRAS.md](EXTRAS.md#the-start-screen)).  On Android Settings shows
+  *Classic graphics* (Graphics) unticked, with the note
   "Classic graphics need the original Civilization II files: without them HD graphics are always
-  on." (`graphics.need_original`, in every shipped language); ticked, a dialog offers to find
-  the original's files and copy those the game folder lacks into it, as the set-up does (an
-  installed game, its CD, a `.zip` of the installed folder, a disc image; in the browser the set-up
-  page's choice): found, Classic graphics from the next start (the restart offered); not,
-  HD graphics stay, with a note ([EXTRAS.md](EXTRAS.md#classic-graphics-without-the-original-files));
+  on." (`graphics.need_original`, in every shipped language);
 * without the HD art as well (it comes with OpenCiv2: the program's `data/hd`) the game stops at
   once with a message (`hd.err.no_graphics`, translated): the game's folder, where the
   original's files go, and where the art should be;
 * the browser's page does the same (`src/web/options.js`: `hasOriginalPictures`, `hdWanted`):
   it loads the art where the game's files lack the original's pictures; and it starts this way
   by default: a first visit, with no copy of the game in the browser's storage, plays from an
-  empty game folder that OpenCiv2's own files fill in as here, HD graphics, to the main menu, the
-  original's files added later in Settings for Classic graphics
+  empty game folder that OpenCiv2's own files fill in as here, HD graphics, to the main menu, the original's files added later for *Classic Graphics*
   ([BROWSER.md](BROWSER.md#the-start-no-copy-of-the-game-needed); `src/web/test/start.mjs`).
 
 The 8-bit pictures made from the art (below) stay: the game's code takes its sprites from
@@ -79,9 +78,8 @@ that is out of scope, as there is no original look without the original's files.
 
 HD graphics are the default (where nothing chooses: `HD_BY_DEFAULT` in
 `src/platform/options.c`, its mirror for the browser in `src/web/options.js`), so a game folder
-without the original's pictures plays as a fresh one with them does at first; Classic graphics,
-an option, unticked by default, are the step that needs the original's files (the dialog
-above).
+without the original's pictures plays as a fresh one with them does at first; Classic graphics
+are the step that needs the original's files (the start screen, above).
 
 ## Summary
 
@@ -250,7 +248,7 @@ repository, the builds fetch them first (`make own-assets`, `tools/build_own_ass
 `make OWN_ASSETS=` builds without them.
 
 Which the game plays follows the graphics in use, as the music's.  With HD graphics
-(*Classic graphics* unticked in Settings, or a game folder without the original's pictures)
+(chosen on the start screen, or a game folder without the original's pictures)
 OpenCiv2's own comes first, and the game folder's `Sound\NAME.WAV` only for a sound OpenCiv2
 lacks.  With Classic graphics (and with `CIV2_CLASSIC=1`) the game folder's comes first, as the
 original's, and OpenCiv2's only where the folder lacks `Sound\NAME.WAV`.  A change of the
@@ -292,7 +290,7 @@ is needed but Python 3; later builds take it from there, offline.  `make OWN_ASS
 without it (nor the heralds, sound effects, wonder movies and portraits).
 
 Which track the drive plays (`cd_open_track`) follows the graphics in use.  With HD graphics
-(*Classic graphics* unticked in Settings, or a game folder without the original's pictures) it
+(chosen on the start screen, or a game folder without the original's pictures) it
 plays OpenCiv2's own `data/native/music/trackNN.ogg` first, and the game folder's
 `Music\TrackNN.ogg`, else `.wav`, only for a track OpenCiv2 lacks.  With Classic graphics (and
 with `CIV2_CLASSIC=1`) the game folder's music comes first, as the original's, and OpenCiv2's

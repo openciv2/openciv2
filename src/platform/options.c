@@ -35,8 +35,8 @@ int plat_graphics_forced(void)
     return plat_hd_forced;
 }
 
-/* The original's files from the player's copy (Settings' Classic
-   graphics ticked without them): the host's set-up (host_add_original),
+/* The original's files from the player's copy (Classic graphics chosen
+   without them: the start screen, Android's Settings): the host's set-up (host_add_original),
    then the game folder looked at again. */
 int plat_add_original(void)
 {
@@ -50,8 +50,12 @@ int plat_add_original(void)
     if (r <= 0)
         return r;
     missing = synth_missing();
-    if (missing)
+    if (missing) {
+        const char *const ok[1] = {"OK"};
+        const int id[1] = {1};
         plat_log("add original: the game folder still has no %s\n", missing);
+        host_message_box(1, "OpenCiv2", extras_text("locate.no_pictures"), 1, ok, id, 1, 1);
+    }
     return !missing;
 }
 

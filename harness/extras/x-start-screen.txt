@@ -1,0 +1,19 @@
+# The desktop's start screen (src/platform/start_screen.c, docs/EXTRAS.md):
+# HD Graphics, chosen (Enter's), and Classic Graphics with the original's
+# pictures missing; Tab and Down move the choice; Classic Graphics clicked:
+# the original's files would be asked for, which a test run does not, so the
+# screen again; then HD Graphics: the game, its main menu.
+# test: CIV2_PLAY_TEXT=1 CIV2_TEST_START_SCREEN=1 CIV2_NO_GRAPHICS=1 CIV2_TEST_OPTIONS=1 CIV2_TEST_EXTRAS=1 CIV2_TEST_FULL=800x600
+# test sharp: CIV2_PLAY_TEXT=1 CIV2_TEST_SHARP=2 CIV2_TEST_START_SCREEN=1 CIV2_TEST_OPTIONS=1 CIV2_TEST_EXTRAS=1 CIV2_TEST_FULL=800x600
+wait 1000
+shot ss-a-start
+key Down
+wait 300
+shot ss-b-classic
+click 400 322               # Classic Graphics
+wait 500
+shot ss-c-after-classic
+key Up
+key Return
+wait 8000
+shot ss-d-mainmenu
