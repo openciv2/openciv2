@@ -1196,6 +1196,18 @@ int __cdecl game_turn_to_year(int turn)
   return year2 + extra_turns;
 }
 
+/* The number of barbarians near a city of that size stays below this (but two
+   at least). */
+static uint barbarian_raid_size(int size)
+{
+  /* B54: a third of the city's size for roving bands, half for restless
+     tribes; the original's switch falls through to the raging hordes' all */
+  if (bugfix_state(54) && game.barbarian_activity < 3) {
+    return size / (4 - game.barbarian_activity);
+  }
+  return size;
+}
+
 /* Part of game_spawn_barbarians (00485c15): an uprising near a city of a
    human player (chance by its treasury share): a horde on a free tile of its
    landmass, its size from the city size (freq_mask: the one for the
@@ -1256,7 +1268,7 @@ static void barbarians_city_uprising(iptr city,uint freq_mask)
     if (attempts < (int)((uint)game.barbarian_activity * 0x32)) {
       if (((game.barbarian_activity == 1) || (game.barbarian_activity == 2)) ||
          (game.barbarian_activity == 3)) {
-        freq_mask = (uint)cities[city].size;
+        freq_mask = barbarian_raid_size(cities[city].size);
       }
       if (freq_mask == 1 || (int)(freq_mask - 1) < 0) {
         horde_count = 0;

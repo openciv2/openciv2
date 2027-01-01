@@ -325,14 +325,15 @@ static void unit_resolve_attack_city_defenses(iptr unit,iptr unit2,int execute,i
 {
   iptr has_coastal;
   int unit3;
-  if ((((0 < (int)sprite_picker_sprite_block.combat_defender_city) && (unit_types[units[unit].type].domain == DOMAIN_SEA)) &&
+  int first_city = bugfix_state(53) ? 0 : 1;  /* B53: the original leaves city 0 out */
+  if ((((first_city <= (int)sprite_picker_sprite_block.combat_defender_city) && (unit_types[units[unit].type].domain == DOMAIN_SEA)) &&
       (unit_types[units[unit2].type].domain != DOMAIN_SEA)) &&
      ((has_coastal = city_has_improvement(sprite_picker_sprite_block.combat_defender_city,IMP_COASTAL_FORTRESS), has_coastal != 0 &&
       (defense2 = defense2 << 1, execute != 0)))) {
     improvement = 0x1c;
     cities[sprite_picker_sprite_block.combat_defender_city].flags = cities[sprite_picker_sprite_block.combat_defender_city].flags | CITYF_COASTAL_FORT_USED;
   }
-  if ((0 < (int)sprite_picker_sprite_block.combat_defender_city) && (unit_types[units[unit].type].domain == DOMAIN_AIR)) {
+  if ((first_city <= (int)sprite_picker_sprite_block.combat_defender_city) && (unit_types[units[unit].type].domain == DOMAIN_AIR)) {
     if (((unit_types[units[unit2].type].flags & UTYPE_ATTACK_AIR) == 0) ||
        ((unit_types[units[unit].type].flags & UTYPE_DESTROYED_AFTER_ATTACK) != 0)) {
       unit3 = city_has_improvement(sprite_picker_sprite_block.combat_defender_city,IMP_SDI_DEFENSE);

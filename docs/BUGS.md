@@ -82,6 +82,16 @@ match anyway, or a crash. A **state** fix stays off in network games whatever it
 | `Fix.B50` | state | [An invasion ship looks at one city in eight each turn](#b50-an-invasion-ship-looks-at-one-city-in-eight-each-turn) |
 | `Fix.B51` | UI only | [Reveal Map lists civilizations that are not in the game](#b51-reveal-map-lists-civilizations-that-are-not-in-the-game) |
 | `Fix.B52` | state | [256 luxuries or more make no citizen happy](#b52-256-luxuries-or-more-make-no-citizen-happy) |
+| `Fix.B53` | state | [The first city has no use of its Coastal Fortress, SAM Battery and SDI Defense](#b53-the-first-city-has-no-use-of-its-coastal-fortress-sam-battery-and-sdi-defense) |
+| `Fix.B54` | state | [The barbarians of every level land in the same numbers](#b54-the-barbarians-of-every-level-land-in-the-same-numbers) |
+| `Fix.B55` | state | [Barbarians heading for a city go south](#b55-barbarians-heading-for-a-city-go-south) |
+| `Fix.B56` | state | [A unit's bribe price takes the briber's Communism for its owner's](#b56-a-units-bribe-price-takes-the-bribers-communism-for-its-owners) |
+| `Fix.B57` | state | [An aircraft in its city's row or column counts as in the city](#b57-an-aircraft-in-its-citys-row-or-column-counts-as-in-the-city) |
+| `Fix.B58` | state | [The Aztecs' silver goes to their silk](#b58-the-aztecs-silver-goes-to-their-silk) |
+| `Fix.B59` | state | [An expelled unit goes to the first city, not the nearest](#b59-an-expelled-unit-goes-to-the-first-city-not-the-nearest) |
+| `Fix.B60` | state | [An AI city does not count its settlers without a home](#b60-an-ai-city-does-not-count-its-settlers-without-a-home) |
+| `Fix.B61` | state | [An AI reads the wrong civilization's treaty and wrongs](#b61-an-ai-reads-the-wrong-civilizations-treaty-and-wrongs) |
+| `Fix.B62` | state | [An AI takes no account of another AI's spaceship on its way](#b62-an-ai-takes-no-account-of-another-ais-spaceship-on-its-way) |
 
 An earlier version's `Mode=Classic` (Settings' Mode page, now gone) becomes `FixBugs=0`
 at the next start, with Classic graphics and the additions off ([EXTRAS.md](EXTRAS.md#what-classic-mode-was)).
@@ -95,11 +105,11 @@ Each entry gives an ID, where the code is (file, function, line at the time of w
 goes wrong, the source, and the proposed fix. **Saves** says whether the fix could change what
 is saved or break loading the original's saves.
 
-Status of the list: 41 bugs. Fixed unless switched off ([above](#switching-the-fixes)): B2, B3, B4, B6, B7, B9 to B20, B22 (in part),
-B23 to B25, B28, B32 to B38, B40 and B41. Fixed in every mode: B1 (our build reads the original's usual
+Status of the list: 65 bugs. Fixed unless switched off ([above](#switching-the-fixes)): B2, B3, B4, B6, B7, B9 to B20, B22 (in part),
+B23 to B25, B28, B32 to B38, and B40 to B62. Fixed in every mode: B1 (our build reads the original's usual
 value), B8 (a memory error), and B21, B22 (in part), B26, B27 and B29 to B31, where the original
 reads its stack and our build would read another value, so the original's behaviour could not
-be matched anyway, and B39 (the same result wherever the original's worked). Not fixed: B5 (dead code, no effect). Memory errors already fixed in every mode, and
+be matched anyway, and B39 (the same result wherever the original's worked). Not fixed: B5 (dead code, no effect), and B63 to B65 (they would change the balance of every game, or its map). Memory errors already fixed in every mode, and
 stale reads of locals that are not bugs, are listed separately. Reports traced
 to code that has no bug are under "Checked, not bugs in MGE". Hot-seat games are not network
 games: the state fixes are on there (MGE has no play by e-mail: docs/STATUS.md).
@@ -496,6 +506,132 @@ at King from 2000 B.C. (accelerated start), the other fixes on:
 - **Fix:** every city each turn. **State.**
 - **Saves:** none.
 - **Status: fixed** (`bugfix_state(50)`).
+
+### B53. The first city has no use of its Coastal Fortress, SAM Battery and SDI Defense
+- **Where:** `src/auto/unit_combat.cpp`, `unit_resolve_attack_city_defenses` (part of `unit_resolve_attack`, 00580341):
+  the three are looked for when `0 < combat_defender_city`; no city is -1, and 0 is a city.
+- **What goes wrong:** city 0, as a rule the first founded, defends against ships, aircraft and
+  missiles as if it had none of them, and its fighters' scramble is not told. City Walls work.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([combat.cpp line 1551](https://github.com/sjmelia/civ2d/blob/80e12c5/src/combat.cpp#L1551)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** City 0 too. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(53)`); test: `tests/gold_bugs_test.cpp`.
+
+### B54. The barbarians of every level land in the same numbers
+- **Where:** `src/auto/game.cpp`, `barbarians_city_uprising` (part of `game_spawn_barbarians`): the most barbarians
+  of a landing on land are the city's size at every level: in the source a switch without `break`
+  (a third for roving bands, half for restless tribes, all for raging hordes), of which the
+  compiler left the last.
+- **What goes wrong:** roving bands and restless tribes come as large as raging hordes (but for the
+  hordes' surge after turn 150). How often they come, and landings from the sea, do depend on the level.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([calendar.cpp line 435](https://github.com/sjmelia/civ2d/blob/80e12c5/src/calendar.cpp#L435)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** A third, half and all (`barbarian_raid_size`); two at least, as before. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(54)`); test: `tests/gold_bugs_test.cpp`.
+
+### B55. Barbarians heading for a city go south
+- **Where:** `src/auto/ai.cpp`, `ai_barb_head_for_city` (part of `ai_barbarian_unit_move`, 005351aa): the way north or south is the sign of
+  the city's row minus `dy_toward`, which is -3 then, not minus the unit's row.
+- **What goes wrong:** the steps to the south score higher wherever the city is; east and west are right.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([aiunits.cpp line 660](https://github.com/sjmelia/civ2d/blob/80e12c5/src/aiunits.cpp#L660)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** The unit's row. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(55)`); test: `tests/gold_bugs_test.cpp`.
+
+### B56. A unit's bribe price takes the briber's Communism for its owner's
+- **Where:** `src/auto/unit_spy.cpp`, `unit_bribe`: under Communism the distance to the capital counts as 10 at most; the
+  government tested is the briber's. Inciting a city (`spy_city_mission`) tests the owner's.
+- **What goes wrong:** a Communist pays more for units far from their capital, and a Communist's own
+  far units are as cheap as anyone's.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([unitact.cpp line 1849](https://github.com/sjmelia/civ2d/blob/80e12c5/src/unitact.cpp#L1849)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** The owner's (`unit_bribe_distance`). **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(56)`); test: `tests/gold_bugs_test.cpp`.
+
+### B57. An aircraft in its city's row or column counts as in the city
+- **Where:** `src/auto/city.cpp`, `city_calc_unit_support`: `x == x || y == y` for aircraft, `&&` for other units.
+- **What goes wrong:** such an aircraft counts among the city's units at home, which at the higher
+  levels costs the capital its content citizen (`content_limit`).
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([cityturn.cpp line 542](https://github.com/sjmelia/civ2d/blob/80e12c5/src/cityturn.cpp#L542)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** Both. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(57)`); test: `tests/gold_bugs_test.cpp`.
+
+### B58. The Aztecs' silver goes to their silk
+- **Where:** `src/auto/city.cpp`, `city_commodity_supply_scores` (part of the commodity supply, 0043d400): after silver's score the one doubled for tribe 10 (the Aztecs)
+  is silk's; the French have wine doubled after wine's, the Chinese silk after silk's.
+- **What goes wrong:** Aztec cities supply silk too often and silver too seldom.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([cities.cpp line 422](https://github.com/sjmelia/civ2d/blob/80e12c5/src/cities.cpp#L422)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** Silver. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(58)`); test: `tests/gold_bugs_test.cpp`.
+
+### B59. An expelled unit goes to the first city, not the nearest
+- **Where:** `src/auto/unit_move.cpp`, `unit_move_dir_expel_to_city` (part of `unit_move_dir`, 0059062c): the search for its owner's nearest city measures the
+  distance to `city`, the one the move is to (none: a read before the cities), for each.
+- **What goes wrong:** every distance is the same and the first city in the list is taken. Diplomats
+  go to the biggest city, as meant.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([explore.cpp line 619](https://github.com/sjmelia/civ2d/blob/80e12c5/src/explore.cpp#L619)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** The distance to each city. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(59)`); test: `tests/gold_bugs_test.cpp`.
+
+### B60. An AI city does not count its settlers without a home
+- **Where:** `src/auto/city_production.cpp`, `city_choose_production_count_units` (part of `city_choose_production`, 00498e8b): settlers are told by
+  `unit_types[unit_type]`, `unit_type` left past the last type by the loop before, not by the unit's type.
+- **What goes wrong:** no unit counts as settlers: those flagged as colonists and those without a
+  home city, which the choice of new settlers reads, are always 0.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([prodadv.cpp line 312](https://github.com/sjmelia/civ2d/blob/80e12c5/src/prodadv.cpp#L312)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** The unit's type. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(60)`); test: `tests/gold_bugs_test.cpp`.
+
+### B61. An AI reads the wrong civilization's treaty and wrongs
+- **Where:** (a) `src/auto/city_production.cpp`, `city_choose_production_diplomat_score`: the treaty with the rival found is read
+  at `civ2`, where the loop ended (8: past the treaties, the attitude to the barbarians), not
+  `civ4`. (b) `src/auto/ai.cpp`, the score of a unit's moves near another civilization: what the
+  civilization has forgiven is read at its own index, twice.
+- **What goes wrong:** (a) an AI at peace with the rival wants more spies and diplomats than it
+  was meant to have; (b) treaties broken and since forgiven still count.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([prodadv.cpp line 1147](https://github.com/sjmelia/civ2d/blob/80e12c5/src/prodadv.cpp#L1147)); the same in MGE (`re/decomp.c`), traced here. (b): [aiunits.cpp line 2370](https://github.com/sjmelia/civ2d/blob/80e12c5/src/aiunits.cpp#L2370).
+- **Fix:** The rival's. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(61)`); test: `tests/gold_bugs_test.cpp`.
+
+### B62. An AI takes no account of another AI's spaceship on its way
+- **Where:** `src/auto/spaceship.cpp`, `spaceship_add_part`: at Emperor and Deity an AI waits to complete its ship
+  when another AI's arrives first; the arrival it compares is the barbarians' (0), not its own.
+- **What goes wrong:** the test never passes: it launches an incomplete ship behind another's.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([spaceshp.cpp line 647](https://github.com/sjmelia/civ2d/blob/80e12c5/src/spaceshp.cpp#L647)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** Its own arrival. **State.**
+- **Saves:** none.
+- **Status: fixed** (`bugfix_state(62)`); test: `tests/gold_bugs_test.cpp`.
+
+### B63. Research costs and the AI's governments look at the wrong leading player ("Key Civ")
+- **Where:** `src/auto/civ.cpp`, `civ_research_cost` and the AI's choice of government, and the AI's choice of
+  diplomats in `src/auto/city_production.cpp`: `civs[game.best_human_rank]`. `best_human_rank` is a rank (0 to 7), not
+  a civilization: `civs[civ_by_rank[best_human_rank]]` was meant.
+- **What goes wrong:** the advances compared with are those of the civilization whose number is
+  the best human's rank, which changes as the ranks do.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([advances.cpp line 1279](https://github.com/sjmelia/civ2d/blob/80e12c5/src/advances.cpp#L1279)); the same in MGE (`re/decomp.c`), traced here. Known to players as the "Key Civ".
+- **Fix:** proposed above. It would change the pace of research of every game: a single human
+  would be compared with itself, and the computers all with the human. **State.**
+- **Status: not fixed**, for that reason.
+
+### B64. Armies do not count in the power ranking
+- **Where:** `src/auto/civ.cpp`, `civ_update_power_ranks`: `military_power` is added up over all unit types and never used.
+- **What goes wrong:** power is advances, citizens and gold only. Whether its use was forgotten or
+  taken out on purpose cannot be told, nor the weight it was to have.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([calendar.cpp line 231](https://github.com/sjmelia/civ2d/blob/80e12c5/src/calendar.cpp#L231)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** needs a decision: the ranking drives the AI's wars, treaties and research. **State.**
+- **Status: not fixed.**
+
+### B65. Forests at a river's source do not become jungle
+- **Where:** `src/auto/map.cpp`, `mapgen_place_rivers`: near the equator half the forests around a river's start were to
+  become jungle; the random number is drawn and the result dropped.
+- **Source:** [civ2d](https://github.com/sjmelia/civ2d), a reconstruction of Civilization II 2.42 (1996), notes it there ([mapgen.cpp line 249](https://github.com/sjmelia/civ2d/blob/80e12c5/src/mapgen.cpp#L249)); the same in MGE (`re/decomp.c`), traced here.
+- **Fix:** none: new worlds would differ for the same seed. **State.**
+- **Status: not fixed.**
 
 ## Diplomacy and multiplayer
 

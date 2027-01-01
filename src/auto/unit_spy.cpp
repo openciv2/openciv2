@@ -1061,6 +1061,17 @@ static void unit_bribe_transfer(iptr unit,iptr civ,iptr civ2,int bribe_cost)
   }
 }
 
+/* Part of unit_bribe: the distance from its owner's capital that sets a
+   unit's price: 10 at most under Communism. */
+static int unit_bribe_distance(iptr civ,iptr civ2,int capital_dist)
+{
+  /* B56: the original tests the briber's government (incite's cost tests the owner's) */
+  if ((civs[bugfix_state(56) ? civ2 : civ].government == GOV_COMMUNISM) && (9 < capital_dist)) {
+    return 10;
+  }
+  return capital_dist;
+}
+
 /* 004c9528 auto */
 void __cdecl unit_bribe(int unit,int civ)
 
@@ -1099,9 +1110,7 @@ void __cdecl unit_bribe(int unit,int civ)
     return;
   }
   capital_dist = civ_distance_to_capital(civ2,(int)units[unit].x,(int)units[unit].y);
-  if ((civs[civ].government == GOV_COMMUNISM) && (9 < capital_dist)) {
-    capital_dist = 10;
-  }
+  capital_dist = unit_bribe_distance(civ,civ2,capital_dist);
   bribe_cost = (int)(char)unit_types[units[unit].type].cost *
              ((civs[civ2].gold + 0x2ee) / (capital_dist + 2));
   if (bribe_cost < 0) {

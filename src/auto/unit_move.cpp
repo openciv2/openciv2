@@ -49,8 +49,9 @@ static void unit_move_dir_expel_to_city(iptr unit2,uptr civ2,uptr city,int x3,in
         }
       }
       else {
-        score = map_distance_diag(x3,y3,(int)cities[city].x,
-                                      (int)cities[city].y);
+        city3 = bugfix_state(59) ? city2 : (iptr)city;  /* B59: the original measures to the same city each time */
+        score = map_distance_diag(x3,y3,(int)cities[city3].x,
+                                      (int)cities[city3].y);
         if (score < best_score) {
           city4 = city2;
           best_score = score;

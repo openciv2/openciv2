@@ -2001,7 +2001,8 @@ int __cdecl spaceship_add_part(int civ,int group)
               if ((((civ3 != civ) &&
                    ((1 << ((byte)civ3 & 0x1f) & (uint)game.human_players) == 0)) &&
                   (result = civ_spaceship_launched(civ3), result != 0)) &&
-                 (civs[civ3].spaceship_arrival_year < civs[0].spaceship_arrival_year)) {
+                 (civs[civ3].spaceship_arrival_year <
+                  civs[bugfix_state(62) ? civ : 0].spaceship_arrival_year)) {  /* B62: the original compares with the barbarians' */
                 return part;
               }
             }

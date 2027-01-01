@@ -240,7 +240,7 @@ static void city_choose_production_survey_cities(ChooseProdState *s,iptr city)
 /* Part of city_choose_production (00498e8b): the civ's units: settlers
    flagged or without a home city, units of each type on the landmass.
    unit_type is the original's loop counter, left at 0x3e by the loop that
-   clears the counts: the settler test reads it so. */
+   clears the counts: the original's settler test reads it so (B60). */
 static void city_choose_production_count_units(ChooseProdState *s,iptr unit_type)
 {
   int ret;
@@ -251,7 +251,7 @@ static void city_choose_production_count_units(ChooseProdState *s,iptr unit_type
   for (unit = 0; unit < game.num_units; unit++) {
     if ((units[unit].id != 0) && ((int)units[unit].owner == s->civ)) {
       s->unit_total++;
-      if (unit_types[unit_type].role == ROLE_SETTLE) {
+      if (unit_types[bugfix_state(60) ? (int)units[unit].type : (int)unit_type].role == ROLE_SETTLE) {
         if ((units[unit].flags & UNITF_AI_COLONIST) != 0) {
           s->flagged_settlers++;
         }
@@ -1563,6 +1563,9 @@ static int city_choose_production_diplomat_score(ChooseProdState *s,iptr city,ip
     else {
       *score = int_clamp(10 - ((uint)civs[civ4].num_advances -
                                          (uint)civs[s->civ].num_advances),2,10);
+      if (bugfix_state(61)) {  /* B61: the original reads past the treaties, where the loop ended */
+        civ2 = civ4;
+      }
       if ((((*(byte *)&civs[s->civ].treaties[civ2] & (TREATY_CEASEFIRE | TREATY_PEACE)) != 0) &&
           (*score = *score + 1, s->unit_counts[unit_type] != 0)) && (race_behind == 0)) {
         *score = 999;

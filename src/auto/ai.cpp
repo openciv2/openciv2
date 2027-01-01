@@ -1954,8 +1954,11 @@ static void ai_barb_head_for_city(AiBarbMove *o)
       else {
         x3 = 1;
       }
-      if (cities[city].y == -3 || cities[city].y + 3 < 0) {
-        if (cities[city].y + 3 < 0) {
+      /* B55: the original takes dy_toward's -3 from the city's row, not the
+         unit's row: always south */
+      int rows = cities[city].y - (bugfix_state(55) ? (int)y : -3);
+      if (rows <= 0) {
+        if (rows < 0) {
           dy_toward = -1;
         }
         else {
@@ -5266,6 +5269,13 @@ static int ai_orders_move_base_score(AiUnitOrders *o)
   return AI_ORDERS_NEXT;
 }
 
+/* The treaties civ2 broke that civ has not forgiven it. */
+static int ai_treaties_broken(uptr civ,uptr civ2)
+{
+  /* B61: the original takes off what civ forgives itself */
+  return (int)civs[civ2].reputation - (int)civs[civ].reputation_credit[bugfix_state(61) ? civ2 : civ];
+}
+
 /* Part of ai_unit_choose_orders (00538a29): one of the eight move directions:
    whether the unit may go there (zones of control, sea, stacking) and its
    score (base, last direction, closeness to a foreign city, treaties, huts
@@ -5365,12 +5375,10 @@ static void ai_orders_move_score_dir(AiUnitOrders *o)
               ((*(byte *)&civs[civ].treaties[civ3] & (TREATY_CEASEFIRE | TREATY_PEACE)) != 0)) &&
              ((*(byte *)&civs[civ].treaties[civ3] & TREATY_ALLIANCE) == 0)) {
             if ((((*(byte *)&civs[civ].treaties[civ3] & TREATY_PEACE) != 0) &&
-                ((int)((uint)civs[civ3].reputation -
-                      (int)civs[civ].reputation_credit[civ]) < 7)) &&
+                (ai_treaties_broken(civ,civ3) < 7)) &&
                (flag == 0)) return;
             if ((((*(byte *)&civs[civ].treaties[civ3] & TREATY_PEACE) != 0) &&
-                ((int)((uint)civs[civ3].reputation -
-                      (int)civs[civ].reputation_credit[civ]) < 7)) ||
+                (ai_treaties_broken(civ,civ3) < 7)) ||
                (city7 = civ_get_attitude(civ,civ3), city7 < 0x32)) {
               score -= 5;
               tile_flags = tile_improvements(x,y2);

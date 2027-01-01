@@ -365,8 +365,13 @@ static void city_commodity_supply_scores(uptr city,iptr civ,int terrain_counts[1
       commodity_supply.silver = commodity_supply.silver >> 1;
     }
   }
-  if (civs[civ].tribe == 10) {
-    commodity_supply.silk = commodity_supply.silk << 1;
+  if (civs[civ].tribe == 10) {  /* the Aztecs */
+    if (bugfix_state(58)) {  /* B58: the original doubles silk here */
+      commodity_supply.silver = commodity_supply.silver << 1;
+    }
+    else {
+      commodity_supply.silk = commodity_supply.silk << 1;
+    }
   }
   commodity_supply.spice = (terrain_counts[9] * 3 + terrain_counts[8] * 2 + terrain_counts[0] * 2) *
                  ((terrain_counts[10] + river_tiles) / 2);
@@ -2531,7 +2536,10 @@ void __cdecl city_calc_unit_support(uptr city)
           if (unit_types[units[unit].type].role != ROLE_AIR_SUPERIORITY) {
             city_calc.aggressive_units++;
           }
-          if ((units[unit].x == cities[city].x) || (units[unit].y == cities[city].y))
+          /* B57: the original's || counts an aircraft in the city's row or column as in it */
+          if (bugfix_state(57) ?
+              (units[unit].x == cities[city].x) && (units[unit].y == cities[city].y) :
+              (units[unit].x == cities[city].x) || (units[unit].y == cities[city].y))
           {
             city_calc.home_attack_units++;
           }
