@@ -35,9 +35,8 @@ without the `.DAT` files too, `harness/extras/x-no-install.txt` and `x-no-instal
 graphics not asked for, so on at density 1, and an HD run at density 2 each) are the regression tests: a fresh install's first start, a new game set up (its
 pictures), the world made, a city founded, its window; the autosave's advisors, tax rates,
 Civilopedia, an announcement's picture, a city's view, the spaceship, the Hall of Fame, the map
-at its largest zoom and the throne room; `x-no-install-options.txt` shows Android's Settings
-without the pictures (below): Classic graphics unticked with the note, ticked the dialog that
-offers to find the original's files, *Keep HD graphics* and its note, HD graphics kept.
+at its largest zoom and the throne room; `x-no-install-options.txt` shows Settings
+without the pictures (as with them) and a saved game's map in HD.
 
 ## Graphics without the install: HD only
 
@@ -56,10 +55,7 @@ a picture library or `civ2.exe`: `synth_missing` in `src/platform/synth.c`, at t
 * the start screen's *Classic Graphics* asks for the original's files and copies those the game
   folder lacks into it, as the set-up does (an installed game, its CD, a `.zip` of the installed
   folder, a disc image; in the browser the page's panel), then starts with them; not found, the
-  start screen again ([EXTRAS.md](EXTRAS.md#the-start-screen)).  On Android Settings shows
-  *Classic graphics* (Graphics) unticked, with the note
-  "Classic graphics need the original Civilization II files: without them HD graphics are always
-  on." (`graphics.need_original`, in every shipped language);
+  start screen again ([EXTRAS.md](EXTRAS.md#the-start-screen));
 * without the HD art as well (it comes with OpenCiv2: the program's `data/hd`) the game stops at
   once with a message (`hd.err.no_graphics`, translated): the game's folder, where the
   original's files go, and where the art should be;

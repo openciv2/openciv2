@@ -35,8 +35,6 @@ Einstellungen
 Gespeichert in CIV.INI, unter [OpenCiv2].
 @@openciv2.options.fixes
 Fehlerbehebungen
-@@openciv2.options.graphics
-Grafik
 @@openciv2.options.scale
 Bildschirmskalierung
 @@openciv2.options.rules
@@ -65,14 +63,6 @@ OpenCiv2 behebt Fehler des Originalspiels: in seinen Regeln, seinen Computerspie
 Jede Fehlerbehebung lässt sich einzeln in CIV.INI unter [OpenCiv2] ein- oder ausschalten: Fix.B<n>=1 oder 0, n ihre Nummer in OpenCiv2s Liste der Fehler des Originals; das hat Vorrang vor dieser Einstellung.
 @@openciv2.fixes.fix
 Die Fehler des Originalspiels beheben
-@@openciv2.graphics.title
-Grafik
-@@openciv2.graphics.classic_note
-Klassische Grafik: die Bilder des Originals. Ohne Häkchen: HD-Grafik, neue Grafiken für die Karte, in der vollen Auflösung des Bildschirms.
-@@openciv2.graphics.need_original
-Klassische Grafik braucht die Originaldateien von Civilization II: ohne sie ist die HD-Grafik immer eingeschaltet.
-@@openciv2.graphics.classic
-Klassische Grafik
 @@openciv2.graphics.sharp
 Scharfe Schrift und Oberfläche
 @@openciv2.scale.title
@@ -93,20 +83,8 @@ Automatisch
 3: dreimal so groß
 @@openciv2.scale.four
 4: viermal so groß
-@@openciv2.locate.title
-Klassische Grafik
-@@openciv2.locate.intro
-Klassische Grafik braucht die Originaldateien von Civilization II, die der Ordner des Spiels nicht hat. OpenCiv2 kann sie aus Ihrer Kopie von Civilization II Multiplayer Gold Edition kopieren: aus dem Ordner, in dem sie installiert ist, von ihrer CD, aus einem .zip dieses Ordners oder aus einem Abbild der CD (dessen .cue und .bin). Die Dateien, die schon im Ordner des Spiels sind, bleiben erhalten.
-@@openciv2.locate.find
-Die Originaldateien suchen ...
-@@openciv2.locate.keep
-HD-Grafik behalten
-@@openciv2.locate.kept
-Ohne die Originaldateien bleibt die klassische Grafik ausgeschaltet: Das Spiel läuft mit HD-Grafik weiter.
 @@openciv2.locate.no_pictures
 Diese Dateien enthalten die Bilder des Originals nicht (TERRAIN1.GIF, Tiles.dll und die anderen): Wählen Sie eine andere Kopie des Spiels.
-@@openciv2.locate.cannot
-Diese Version des Spiels kann sie nicht kopieren: Kopieren Sie die Dateien des Originalspiels in den Ordner des Spiels und setzen Sie dann das Häkchen bei klassischer Grafik erneut.
 @@openciv2.rules.title
 Regeländerungen
 @@openciv2.rules.intro

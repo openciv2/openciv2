@@ -6,11 +6,14 @@
  * folder lacks the original's pictures asks for the player's copy first
  * (plat_add_original: the set-up's); without one, this screen again.  The
  * browser's page has its own (src/web/main.js: showStart), with the same
- * texts; Android none.
+ * texts; Android none: only HD graphics there (docs/ANDROID.md).  On a plain
+ * ground, none of the HD art: the player may not want it.
  *
  * Shown where the program asks for it (CIV2_START_SCREEN: port_main.c), but
- * not where the start is decided already: --hd, --new, --load= and the
- * like, a bot, a replay, CIV2_CLASSIC, Settings' Restart now.  In a replay
+ * not where the start is decided already: --graphics=hd or =classic, --hd,
+ * --new, --load= and the like, a bot, a replay, CIV2_CLASSIC, Settings'
+ * Restart now.  (--graphics=classic without the original's pictures: the
+ * copy asked for at once; none given, this screen.)  In a replay
  * with CIV2_TEST_START_SCREEN=1 (harness/extras/x-start-screen.txt):
  * nothing is written.
  */
@@ -38,6 +41,7 @@ static struct {
     HWND wnd;
     HFONT title, button, note;
     int at, pressed, chosen;            /* the button Enter takes; held down (-1); taken (-1) */
+    int bare;                           /* the ground alone (--graphics=classic's questions over it) */
 } S;
 
 static int on(const char *name)
@@ -52,11 +56,19 @@ static int given(const char *name)
     return v && *v;
 }
 
+/* --graphics=classic (setup.c, main.c), the original's pictures missing */
+static int classic_to_find(void)
+{
+    const char *v = getenv("CIV2_GRAPHICS_ARG");
+    return v && !strcasecmp(v, "classic") && plat_hd_forced;
+}
+
 int start_screen_wanted(void)
 {
     if (plat_replay)
         return on("CIV2_TEST_START_SCREEN");
-    return on("CIV2_START_SCREEN") && !on("CIV2_RESTARTED") && !given("CIV2_HD_ARG") && !given("CIV2_HD") &&
+    return on("CIV2_START_SCREEN") && !on("CIV2_RESTARTED") &&
+           ((!given("CIV2_HD_ARG") && !given("CIV2_HD")) || classic_to_find()) &&
            !given("CIV2_START") && !given("CIV2_BOT") && !given("CIV2_CLASSIC") && !given("CIV2_TEST_QUIT_AT_MENU") &&
            !plat_fast;
 }
@@ -126,8 +138,9 @@ static void paint(HDC hdc)
     static const char *const notes[S_COUNT] = {"web.hd_note", "web.classic_note", NULL};
     RECT r, t;
     int i, x = (screen_w - PANEL_W) / 2, y = (screen_h - panel_h()) / 2;
-    if (!hd_start_cover(hdc, screen_w, screen_h))
-        fill(hdc, 0, 0, screen_w, screen_h, C_DESK);
+    fill(hdc, 0, 0, screen_w, screen_h, C_DESK);
+    if (S.bare)
+        return;
     SetRect(&r, x, y, x + PANEL_W, y + panel_h());
     fill(hdc, x, y, PANEL_W, panel_h(), C_FACE);
     bevel(hdc, &r, 1);
@@ -252,7 +265,7 @@ int start_screen_run(int scale)
 {
     static int registered;
     char value[32] = "";
-    int was, now = -1;
+    int was, now = -1, flag = !plat_replay && classic_to_find();
     if (!registered) {
         WNDCLASSA wc;
         memset(&wc, 0, sizeof wc);
@@ -267,6 +280,7 @@ int start_screen_run(int scale)
     if (!plat_replay)
         plat_profile_string("CIV.INI", "OpenCiv2", "Graphics", value, sizeof value);
     was = plat_graphics_hd(value);
+    S.bare = flag;
     S.at = was || plat_hd_forced ? S_HD : S_CLASSIC;
     S.title = font("Times New Roman", 32, 1);
     S.button = font("Times New Roman", 22, 1);
@@ -274,9 +288,10 @@ int start_screen_run(int scale)
     S.wnd = CreateWindowExA(0, "OpenCiv2Start", "OpenCiv2", WS_POPUP, 0, 0, screen_w, screen_h, 0, 0, 0, NULL);
     ShowWindow(S.wnd, SW_SHOW);
     SetFocus(S.wnd);
-    plat_log("start screen: shown\n");
+    UpdateWindow(S.wnd);
+    plat_log(flag ? "start screen: --graphics=classic, the original's files asked for\n" : "start screen: shown\n");
     while (now < 0) {
-        int c = ask();
+        int c = flag ? S_CLASSIC : ask();
         if (c == S_HD)
             now = 1;
         else if (c == S_QUIT)
@@ -286,9 +301,14 @@ int start_screen_run(int scale)
         else if (plat_add_original() > 0) {
             plat_hd_forced = 0;
             now = 0;
+        } else if (flag) {              /* (not given: the choice here, as without the flag) */
+            flag = S.bare = 0;
+            unsetenv("CIV2_HD_ARG");
+            unsetenv("CIV2_GRAPHICS_ARG");
+            plat_log("start screen: shown\n");
         }
     }
-    if (now >= 0 && now != was && !plat_replay)
+    if (now >= 0 && now != was && !flag && !plat_replay)
         WritePrivateProfileStringA("OpenCiv2", "Graphics", now ? "HD" : "Classic", "CIV.INI");
     plat_log("start screen: %s\n", now < 0 ? "quit" : now ? "HD graphics" : "Classic graphics");
     DestroyWindow(S.wnd);

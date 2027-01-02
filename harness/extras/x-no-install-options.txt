@@ -1,19 +1,11 @@
 # Without the original's pictures (docs/NO-INSTALL.md): the game runs with HD
 # graphics, though none is asked for (no CIV2_TEST_HD: the forced HD at the
-# replay's density, 1), and Settings says why: the Graphics
-# page with Classic graphics unticked and the note "Classic graphics
-# need the original Civilization II files"; Classic graphics ticked and OK:
-# the dialog that offers to find the original's files (docs/EXTRAS.md
-# "Classic graphics without the original files"); Keep HD graphics: the
-# note, and HD graphics stay (the page opened again: unticked); ticked
-# again, Find the original files: in a test run nothing is copied (the note
-# says it cannot be done there); the bug fixes' page as with the install
-# (the fixes are chosen apart from the graphics); then a saved game loaded,
-# its map in HD.  The install's other files are there (its .DAT files,
+# replay's density, 1); Settings is as with the install, without a word of
+# the graphics (the start screen asks, x-start-screen.txt), its bug fixes'
+# page too (the fixes are chosen apart from the graphics); then a saved game
+# loaded, its map in HD.  The install's other files are there (its .DAT files,
 # text, rules, sounds).
-# (the Graphics page is Android's: CIV2_GRAPHICS_SETTING; elsewhere the start
-# screen asks, x-start-screen.txt)
-# test: CIV2_GRAPHICS_SETTING=1 CIV2_NO_GRAPHICS=1 CIV2_TEST_OPTIONS=1 CIV2_TEST_EXTRAS=1 CIV2_TEST_FULL=640x480
+# test: CIV2_NO_GRAPHICS=1 CIV2_TEST_OPTIONS=1 CIV2_TEST_EXTRAS=1 CIV2_TEST_FULL=640x480
 wait 8000
 shot nio-a-mainmenu
 key Down Down Down Down Down Down Down Down
@@ -25,33 +17,6 @@ wait 1000
 shot nio-c-fixes
 key Escape
 wait 1000
-key Down                    # Graphics
-key Return
-wait 1000
-shot nio-d-graphics
-click 100 303               # Classic graphics: ticked
-wait 500
-shot nio-e-graphics-ticked
-key Return                  # OK: the original's files needed
-wait 1000
-shot nio-f-locate
-key Down                    # Keep HD graphics
-key Return
-wait 1000
-shot nio-g-kept
-key Return
-wait 1000
-key Return                  # Graphics again: Classic graphics unticked
-wait 1000
-shot nio-h-graphics-again
-click 100 303               # Classic graphics: ticked
-key Return
-wait 1000
-key Return                  # Find the original files...: not in a test run
-wait 1000
-shot nio-i-cannot
-key Return
-wait 1000
 key Escape
 wait 2000
 key Up Up Up Up             # "Load a Game"
@@ -62,4 +27,4 @@ key Return
 wait 20000
 key Return
 wait 8000
-shot nio-j-game
+shot nio-d-game

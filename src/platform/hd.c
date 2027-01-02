@@ -2453,23 +2453,12 @@ static void close_art(void)
 
 void hd_start_init(int scale)
 {
-    char dir[1100];
     const char *test = getenv("CIV2_TEST_SHARP");
     int sharp = plat_replay ? (test && atoi(test) >= 1 ? atoi(test) : -1) : sharp_wanted(0);
-    close_art();
     if (!sharp)
         sharp = scale;
     hd_density = sharp > 4 ? 4 : sharp > 1 ? sharp : 1;
-    snprintf(dir, sizeof dir, "%s/hd", plat_data_dir);
-    hd_art = !(plat_replay && sharp < 1) && load_pictures(dir, 0) > 0;
-    hd_on = hd_art || hd_density > 1;
-}
-
-int hd_start_cover(void *hdc, int w, int h)
-{
-    DC *dc = dc_get(hdc);
-    int pid = hd_art && dc && !plat_dc_off(dc) ? find("resource/tiles.dll/gifs/90") : 0;
-    return pid && cover(dc, pid, 0, 0, w, h);
+    hd_on = hd_density > 1;
 }
 
 void hd_init(int classic, int unit_test, int scale)

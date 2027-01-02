@@ -8,10 +8,6 @@
  *   Bug fixes            "Fix the original game's bugs" (docs/BUGS.md:
  *                        FixBugs=, on by default; each fix's own Fix.B<n>=
  *                        in CIV.INI wins over it);
- *   Graphics             on Android only: "Classic graphics" (the original's
- *                        pictures; unticked: HD graphics, docs/HD-GRAPHICS.md);
- *                        elsewhere the start screen asks
- *                        (src/platform/start_screen.c, src/web/main.js);
  *   Screen scale         Automatic or 1 to 4 (full screen is no setting:
  *                        Alt+Enter, remembered, src/platform/main.c);
  *   Rule changes, Limits (EXTRAS.md "Rule changes");
@@ -22,18 +18,14 @@
  *                        docs/TRANSLATING.md): Auto, English, the data
  *                        directory's translations.
  *
- * Where the game folder lacks the original's pictures (docs/NO-INSTALL.md:
- * plat_graphics_forced) Classic graphics are unticked, with a note saying
- * why ("graphics.need_original"); ticked, a dialog offers to find the
- * original's files (plat_add_original: the set-up's, natively; the set-up
- * page's in the browser): found, Classic graphics from the next start (the
- * restart offered); else HD graphics stay, with a note.
+ * HD or Classic graphics are chosen on the start screen, before the game
+ * (src/platform/start_screen.c, src/web/main.js).
  *
  * Its texts are keyed (src/host/texts.h: extras_text).
  *
  * OK writes what changed to CIV.INI's [OpenCiv2] section.  The bug fixes,
  * the rule changes and the interface additions take effect at once
- * (fixes_load, extras_load: they are read again); the graphics, the screen
+ * (fixes_load, extras_load: they are read again); sharp text, the screen
  * scale and the language when the game starts again, which it then offers to do
  * (plat_restart: the program started again natively, the page loaded again
  * in the browser).
@@ -162,10 +154,6 @@ static void read_choices(Choices *c)
     int i, year;
     memset(c, 0, sizeof *c);
     c->fix = get_int("FixBugs", 1) != 0;
-    /* (without the original's pictures HD graphics whatever is chosen;
-       plat_graphics_hd: the default where Graphics= is unset) */
-    get("Graphics", v, sizeof v);
-    c->hd = plat_graphics_forced() || plat_graphics_hd(v);
     get("SharpText", v, sizeof v);
     c->sharp_set = v[0] != 0;
     c->sharp = c->sharp_set ? atoi(v) != 0 : 1;
@@ -202,8 +190,6 @@ static void write_choices(const Choices *c, const Choices *old)
     int i;
     if (c->fix != old->fix)
         put_int("FixBugs", c->fix);
-    if (c->hd != old->hd)
-        put("Graphics", c->hd ? "HD" : "Classic");
     if (c->sharp_set && (c->sharp != old->sharp || !old->sharp_set))
         put_int("SharpText", c->sharp);
     if (c->scale != old->scale)
@@ -261,12 +247,12 @@ static int at_start_read;
 
 /* What the environment or the command line set wins over the choices
    (src/platform/main.c, hd.c): a line saying so, for which (1 the bug
-   fixes, 2 the graphics, 3 sharp text and interface), "" if none. */
+   fixes, 2 sharp text and interface), "" if none. */
 static void overrides(int which, char *out, int n)
 {
-    const char *c = getenv("CIV2_CLASSIC"), *a = getenv("CIV2_HD_ARG"), *e = getenv("CIV2_HD");
+    const char *c = getenv("CIV2_CLASSIC");
     const char *sa = getenv("CIV2_SHARP_ARG"), *se = getenv("CIV2_SHARP");
-    const char *what[3];
+    const char *what[2];
     int k, count = 0;
     size_t len;
     if (plat_replay) {
@@ -275,9 +261,7 @@ static void overrides(int which, char *out, int n)
     }
     if (c && *c)
         what[count++] = "CIV2_CLASSIC";
-    if (which == 2 && ((a && *a) || (e && *e)))
-        what[count++] = a && *a ? "--hd" : "CIV2_HD";
-    if (which == 3 && ((sa && *sa) || (se && *se)))
+    if (which == 2 && ((sa && *sa) || (se && *se)))
         what[count++] = sa && *sa ? "--sharp" : "CIV2_SHARP";
     out[0] = 0;
     for (k = 0; k < count; k++) {
@@ -343,60 +327,6 @@ static int page_fixes(Choices *c)
         return 0;
     c->fix = d.option_is_checked(0) != 0;
     return 1;
-}
-
-/* Classic graphics ticked where the game folder lacks the original's
-   pictures: the original's files offered to be found (plat_add_original).
-   1: the folder has them now. */
-static int find_original(void)
-{
-    int choice, r;
-    {
-        Dialog d(0x4000);
-        dialog_begin(d, extras_text("locate.title"), 480);
-        paragraph(d, extras_text("locate.intro"), 1);
-        d.add_option(extras_text("locate.find"), 0, 0);
-        d.add_option(extras_text("locate.keep"), 1, 0);
-        choice = d.show_modal(0);
-    }
-    r = choice == 0 ? plat_add_original() : 0;
-    if (r <= 0)
-        message(extras_text("locate.title"), extras_text(r < 0 ? "locate.cannot" : "locate.kept"));
-    return r > 0;
-}
-
-/* Whether the graphics are chosen here: where no start screen asks for them
-   before the game (Android: port_main.c). */
-static int graphics_in_settings(void)
-{
-    const char *v = getenv("CIV2_GRAPHICS_SETTING");
-    return v && *v && *v != '0';
-}
-
-/* Graphics: Classic graphics.  1 if changed. */
-static int page_graphics(Choices *c)
-{
-    char note[200];
-    int was = c->hd;
-    Dialog d(0x4000);
-    dialog_begin(d, extras_text("graphics.title"), 480);
-    paragraph(d, extras_text("graphics.classic_note"), 1);
-    if (plat_graphics_forced())
-        paragraph(d, extras_text("graphics.need_original"), 0);
-    paragraph(d, extras_text("options.next_start"), 0);
-    overrides(2, note, sizeof note);
-    if (note[0])
-        paragraph(d, note, 0);
-    d.add_checkbox_option(extras_text("graphics.classic"), 0, !c->hd);
-    if (d.show_modal(0) != 0)
-        return 0;
-    /* (without the original's pictures: Classic graphics once they are
-       found; HD graphics until then) */
-    if (d.option_is_checked(0) && c->hd && (!plat_graphics_forced() || find_original()))
-        c->hd = 0;
-    else if (!d.option_is_checked(0))
-        c->hd = 1;
-    return c->hd != was;
 }
 
 /* Screen scale: Automatic (Scale=0) or 1 to
@@ -480,7 +410,7 @@ static void page_interface(Choices *c)
     Dialog d(0x4000);
     dialog_begin(d, extras_text("interface.title"), 600);
     paragraph(d, extras_text("interface.intro"), 1);
-    overrides(3, note, sizeof note);
+    overrides(2, note, sizeof note);
     if (note[0])
         paragraph(d, note, 0);
     d.set_columns(2);
@@ -551,7 +481,7 @@ static int page_language(Choices *c)
 static void offer_restart(const Choices *c)
 {
     int how, choice;
-    if (c->hd == at_start.hd && c->sharp == at_start.sharp &&
+    if (c->sharp == at_start.sharp &&
         c->scale == at_start.scale && !strcmp(c->language, at_start.language))
         return;
     how = plat_restart(0);
@@ -571,7 +501,7 @@ static void offer_restart(const Choices *c)
         message(extras_text("restart.title"), extras_text("restart.failed"));
 }
 
-enum { P_FIXES, P_GRAPHICS, P_SCALE, P_RULES, P_LIMITS, P_INTERFACE, P_COLOURS, P_LANGUAGE };
+enum { P_FIXES, P_SCALE, P_RULES, P_LIMITS, P_INTERFACE, P_COLOURS, P_LANGUAGE };
 
 void options_dialog(void)
 {
@@ -589,8 +519,6 @@ void options_dialog(void)
             dialog_begin(d, extras_text("options.title"), 360);
             d.add_line(extras_text("options.kept"), -1, -1, -1, 0);
             d.add_option(extras_text("options.fixes"), P_FIXES, 0);
-            if (graphics_in_settings())
-                d.add_option(extras_text("options.graphics"), P_GRAPHICS, 0);
             d.add_option(extras_text("options.scale"), P_SCALE, 0);
             d.add_option(extras_text("options.rules"), P_RULES, 0);
             d.add_option(extras_text("options.limits"), P_LIMITS, 0);
@@ -607,12 +535,6 @@ void options_dialog(void)
             if (page_fixes(&now)) {
                 write_choices(&now, &was);
                 fixes_load();       /* at once */
-            }
-            break;
-        case P_GRAPHICS:
-            if (page_graphics(&now)) {
-                write_choices(&now, &was);
-                offer_restart(&now);
             }
             break;
         case P_SCALE:

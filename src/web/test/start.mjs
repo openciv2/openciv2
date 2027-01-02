@@ -22,7 +22,7 @@
 // menu's click heard at once (its sound mixed in ahead of the menu's queued
 // theme); a later visit started before its downloads have come (the
 // browser's cache off, the site slowed down): the line on the backdrop
-// showing how far.  (The original's files added over the game, its Settings' Classic
+// showing how far; ?graphics=hd and =classic without the start screen.  (The original's files added over the game, its Settings' Classic
 // graphics: hd.mjs; the saves exported and imported: smoke.mjs.)
 // Needs no copy of the game.  Screenshots in run/web-start (look at them).
 //
@@ -83,7 +83,7 @@ function darkness(buf) {
 }
 // The page from a start's click until a moment after the game's first
 // picture, each of its frames (requestAnimationFrame): the start screen's
-// backdrop (the front shown, hd/title.webp) or the game's picture (the
+// backdrop (the front shown, its plain ground) or the game's picture (the
 // canvas, at a sixteenth of its size, mostly not black), never neither:
 // window.civ2Watch {frames, blank: [the frames that were neither], done}
 const WATCH = `(() => {
@@ -96,7 +96,7 @@ const WATCH = `(() => {
     const step = () => {
         W.frames++;
         const shown = !front.hidden;
-        let ok = shown && /title\.webp/.test(getComputedStyle(front).backgroundImage);
+        let ok = shown && getComputedStyle(front).backgroundColor === 'rgb(59, 50, 36)';
         if (!shown) {
             W.lifted = W.lifted || performance.now();
             if (!game.hidden && c.width) {
@@ -173,7 +173,7 @@ async function main() {
                 wide: document.documentElement.scrollWidth > innerWidth,
                 text: document.getElementById('play-hd').firstChild.data + '/' + document.getElementById('play-classic').firstChild.data, focus: document.activeElement && document.activeElement.id}; })()`);
     const startOk = (st) => st.start && st.play && st.exp && st.imp && !st.add && !st.choose && !st.language && !st.saves &&
-        !st.wide && st.text === 'HD Graphics/Classic Graphics' && /title\.webp/.test(st.backdrop);
+        !st.wide && st.text === 'HD Graphics/Classic Graphics' && st.backdrop === 'none';
     const menuShown = () => evaluate('(() => { const c = document.getElementById("screen");' +
         ' const d = c.getContext("2d").getImageData(c.width - 4, c.height >> 1, 1, 1).data; return d[0] + d[1] + d[2] > 0; })()');
     // (the start screen: nothing of the preload shown, no progress bar nor percentage)
@@ -183,7 +183,6 @@ async function main() {
     // (every EVERY ms or as often as they come, from when AFTER is true:
     // run/web-start/NAME-NNN.png), none mostly black
     const watchStart = async (name, every = 50, after = null) => {
-        await evaluate('new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = "hd/title.webp"; })');
         await evaluate(WATCH);
         let stop = false;
         const taken = [];
@@ -248,7 +247,7 @@ async function main() {
         if (await evaluate('window.civ2Preload.ready'))
             throw new Error('the preload done before the click (the site not slowed down)');
         log('the start screen\'s preload: under way, not shown');
-        await evaluate('document.fonts.ready.then(() => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = "hd/title.webp"; }))');
+        await evaluate('document.fonts.ready.then(() => 1)');
         let st = await startScreen();
         log('the start screen: ' + JSON.stringify(st));
         await shot('00-start');
@@ -444,6 +443,27 @@ async function main() {
         if (!await menuShown())
             throw new Error('no main menu at the early start');
         await shot('07-early-menu');
+        // ?graphics=hd: into the game, no start screen; ?graphics=classic
+        // without the original's files: they are asked for at once, Back the
+        // start screen (the choice made there then holds: ?graphics= gone)
+        await evaluate('window.civ2Flush()');
+        await send('Page.navigate', {url: url + '?graphics=hd'});
+        await waitFor('window.civ2Timing && window.civ2Timing.frame && location.search === "?graphics=hd"', 120000, '?graphics=hd: the first frame');
+        if (await evaluate('!!window.civ2Start || !!window.civ2Adding'))
+            throw new Error('?graphics=hd stopped at the start screen');
+        await settle(3000, 60000);
+        if (!await menuShown())
+            throw new Error('no main menu with ?graphics=hd');
+        await shot('09-flag-hd');
+        await evaluate('window.civ2Flush()');
+        await send('Page.navigate', {url: url + '?graphics=classic'});
+        await waitFor('window.civ2Adding && document.getElementById("add").getClientRects().length > 0', 20000, '?graphics=classic: the original asked for');
+        if (await evaluate('!!window.civ2Start'))
+            throw new Error('?graphics=classic stopped at the start screen');
+        await shot('09-flag-classic');
+        await evaluate('document.getElementById("add-back").click()');
+        await waitFor('window.civ2Start && !document.getElementById("start").hidden', 10000, 'the start screen after Back');
+        log('?graphics=hd and ?graphics=classic: no start screen');
         // downloads that break off: each of the site's files once, all asked for
         // again; then one of the game's texts for good: the start fails and says
         // so (the game cannot run without it), the start screen again

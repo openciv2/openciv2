@@ -88,8 +88,8 @@ and `x-no-install2.txt` play without the install's pictures, `.DAT` files, text,
 graphics, which are always on without the original's pictures (no Classic graphics, no
 original look: by design only the original's look with its install, or HD with or without it;
 the bug fixes, additions and rule changes are chosen apart from the graphics, so the original's
-rules play without the install too; `x-no-install-options.txt` shows Android's
-Settings saying so, `x-start-screen.txt` the desktop's start screen, whose *Classic Graphics* asks
+rules play without the install too; `x-no-install-options.txt` shows
+Settings there, `x-start-screen.txt` the desktop's start screen, whose *Classic Graphics* asks
 for the original's files and copies them in, as the set-up does).  HD graphics are OpenCiv2's default (where `CIV.INI` has
 no `Graphics=`: `HD_BY_DEFAULT`, natively and in the browser), the original's look an option
 (*Classic Graphics* on the start screen; always in replays unless `CIV2_TEST_HD`, with `CIV2_CLASSIC=1`

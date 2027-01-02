@@ -22,11 +22,11 @@ Graphics* on the start screen (docs/EXTRAS.md, "The start screen").  Otherwise:
 2. It is on unless something says otherwise; switch it on or off any of these ways (the first
    that says anything wins):
 
-   * on the command line: `OpenCiv2 --hd` (or `--hd=N`), e.g.
-     `build/OpenCiv2 ~/Civ2 --hd`;
+   * on the command line: `OpenCiv2 --graphics=hd` or `--graphics=classic`, or `--hd` (or
+     `--hd=N`), e.g. `build/OpenCiv2 ~/Civ2 --hd`;
    * in the environment: `CIV2_HD=1` (or `=N`);
-   * in `CIV.INI` (the game's settings, in its Windows directory; Settings writes
-     them):
+   * in `CIV.INI` (the game's settings, in its Windows directory; the start
+     screen writes it):
 
      ```ini
      [OpenCiv2]

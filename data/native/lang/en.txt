@@ -36,8 +36,6 @@ Settings
 Kept in CIV.INI, under [OpenCiv2].
 @@openciv2.options.fixes
 Bug fixes
-@@openciv2.options.graphics
-Graphics
 @@openciv2.options.scale
 Screen scale
 @@openciv2.options.rules
@@ -66,14 +64,6 @@ OpenCiv2 fixes bugs of the original game: in its rules, its computer players and
 Each fix can be switched on or off by itself in CIV.INI, under [OpenCiv2]: Fix.B<n>=1 or 0, n its number in OpenCiv2's list of the original's bugs; that wins over this choice.
 @@openciv2.fixes.fix
 Fix the original game's bugs
-@@openciv2.graphics.title
-Graphics
-@@openciv2.graphics.classic_note
-Classic graphics: the original's pictures. Unticked: HD graphics, new art for the map, at the screen's full resolution.
-@@openciv2.graphics.need_original
-Classic graphics need the original Civilization II files: without them HD graphics are always on.
-@@openciv2.graphics.classic
-Classic graphics
 @@openciv2.graphics.sharp
 Sharp text and interface
 @@openciv2.scale.title
@@ -94,20 +84,8 @@ Automatic
 3: three times as large
 @@openciv2.scale.four
 4: four times as large
-@@openciv2.locate.title
-Classic Graphics
-@@openciv2.locate.intro
-Classic graphics need the original Civilization II files, which the game's folder does not have. OpenCiv2 can copy them from your copy of Civilization II Multiplayer Gold Edition: the folder it is installed in, its CD, a .zip of that folder, or a disc image of the CD (its .cue and .bin). The files already in the game's folder are kept.
-@@openciv2.locate.find
-Find the original files...
-@@openciv2.locate.keep
-Keep HD graphics
-@@openciv2.locate.kept
-Without the original files Classic graphics stay off: the game goes on with HD graphics.
 @@openciv2.locate.no_pictures
 These files do not have the original's pictures (TERRAIN1.GIF, Tiles.dll and the others): choose another copy of the game.
-@@openciv2.locate.cannot
-This build of the game cannot copy them: copy the original game's files into the game's folder, then tick Classic graphics again.
 @@openciv2.rules.title
 Rule Changes
 @@openciv2.rules.intro

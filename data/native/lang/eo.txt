@@ -41,8 +41,6 @@ Agordoj
 Konservitaj en CIV.INI, sub [OpenCiv2].
 @@openciv2.options.fixes
 Korektoj de eraroj
-@@openciv2.options.graphics
-Grafiko
 @@openciv2.options.scale
 Ekrana skalo
 @@openciv2.options.rules
@@ -71,14 +69,6 @@ OpenCiv2 korektas erarojn de la originala ludo: en øiaj reguloj, øiaj komputilaj
 Æiu korekto þalteblas aý malþalteblas aparte en CIV.INI, sub [OpenCiv2]: Fix.B<n>=1 aý 0, n øia numero en la listo de OpenCiv2 de la eraroj de la originalo; tio superas æi tiun elekton.
 @@openciv2.fixes.fix
 Korekti la erarojn de la originala ludo
-@@openciv2.graphics.title
-Grafiko
-@@openciv2.graphics.classic_note
-Klasika grafiko: la bildoj de la originalo. Sen marko: HD-grafiko, nova arto por la mapo, je la plena distingivo de la ekrano.
-@@openciv2.graphics.need_original
-Klasika grafiko bezonas la originalajn dosierojn de Civilization II: sen ili la HD-grafiko æiam estas þaltita.
-@@openciv2.graphics.classic
-Klasika grafiko
 @@openciv2.graphics.sharp
 Akra teksto kaj interfaco
 @@openciv2.scale.title
@@ -99,20 +89,8 @@ Aýtomate
 3: trioble pli granda
 @@openciv2.scale.four
 4: kvaroble pli granda
-@@openciv2.locate.title
-Klasika grafiko
-@@openciv2.locate.intro
-Klasika grafiko bezonas la originalajn dosierojn de Civilization II, kiujn la dosierujo de la ludo ne havas. OpenCiv2 povas kopii ilin el via kopio de Civilization II Multiplayer Gold Edition: la dosierujo, en kiu øi estas instalita, øia KD, .zip de tiu dosierujo aý diskobildo de la KD (øiaj .cue kaj .bin). La dosieroj jam en la dosierujo de la ludo restas.
-@@openciv2.locate.find
-Seræi la originalajn dosierojn...
-@@openciv2.locate.keep
-Konservi la HD-grafikon
-@@openciv2.locate.kept
-Sen la originalaj dosieroj la klasika grafiko restas malþaltita: la ludo daýras kun HD-grafiko.
 @@openciv2.locate.no_pictures
 Æi tiuj dosieroj ne havas la bildojn de la originalo (TERRAIN1.GIF, Tiles.dll kaj la aliaj): elektu alian kopion de la ludo.
-@@openciv2.locate.cannot
-Æi tiu versio de la ludo ne povas kopii ilin: kopiu la dosierojn de la originala ludo en la dosierujon de la ludo, poste denove marku Klasikan grafikon.
 @@openciv2.rules.title
 Regulþanøoj
 @@openciv2.rules.intro

@@ -310,7 +310,8 @@ int main(int argc, char **argv)
     plat_normal_desktop = !plat_replay || (getenv("CIV2_NORMAL_DESKTOP") && *getenv("CIV2_NORMAL_DESKTOP"));
     if (!host_init(unit_test || (plat_replay && !getenv("CIV2_SHOW"))))
         return 1;
-    /* --hd, --hd=N (HD graphics), --sharp, --sharp=N (sharp text and
+    /* --graphics=hd, --graphics=classic (no start screen), --hd, --hd=N (HD
+       graphics), --sharp, --sharp=N (sharp text and
        interface): left out of the arguments (the portable build's set-up
        passes them as CIV2_HD_ARG and CIV2_SHARP_ARG) */
     {
@@ -318,7 +319,10 @@ int main(int argc, char **argv)
         for (k = n; k < argc; k++)
             if (!strcasecmp(argv[k], "--hd") || !strncasecmp(argv[k], "--hd=", 5))
                 setenv("CIV2_HD_ARG", argv[k][4] == '=' ? argv[k] + 5 : "1", 1);
-            else if (!strcasecmp(argv[k], "--sharp") || !strncasecmp(argv[k], "--sharp=", 8))
+            else if (!strcasecmp(argv[k], "--graphics=hd") || !strcasecmp(argv[k], "--graphics=classic")) {
+                setenv("CIV2_GRAPHICS_ARG", argv[k] + 11, 1);
+                setenv("CIV2_HD_ARG", strcasecmp(argv[k] + 11, "hd") ? "0" : "1", 1);
+            } else if (!strcasecmp(argv[k], "--sharp") || !strncasecmp(argv[k], "--sharp=", 8))
                 setenv("CIV2_SHARP_ARG", argv[k][7] == '=' ? argv[k] + 8 : "1", 1);
             else if (!strcasecmp(argv[k], "--new"))
                 setenv("CIV2_START", "new", 1);         /* src/game/start.cpp */

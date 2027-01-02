@@ -59,4 +59,5 @@ services (`docker exec redroid chmod 666 /dev/binder /dev/hwbinder
 - The app's own icon (SDL's for now).
 - A release build signed with a release key, and the stores.
 - The on-screen keyboard shown by itself where the game asks for a name.
-- The original's files (Classic graphics, the CD's music) brought in.
+- The original's files (Classic graphics, the CD's music) brought in: until then HD graphics
+  only, so no start screen and nothing about the graphics in Settings.

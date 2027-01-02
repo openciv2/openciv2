@@ -36,8 +36,6 @@ Configuratio
 Servantur in CIV.INI, sub [OpenCiv2].
 @@openciv2.options.fixes
 Menda corrigenda
-@@openciv2.options.graphics
-Graphica
 @@openciv2.options.scale
 Magnitudo alvei
 @@openciv2.options.rules
@@ -66,14 +64,6 @@ OpenCiv2 menda ludi archetypi corrigit: in regulis eius, in lusoribus computatra
 Quaeque correctio sola in CIV.INI, sub [OpenCiv2], adhiberi aut omitti potest: Fix.B<n>=1 aut 0, n numerus eius in indice mendorum archetypi OpenCiv2; id huic electioni praevalet.
 @@openciv2.fixes.fix
 Menda ludi archetypi corrigere
-@@openciv2.graphics.title
-Graphica
-@@openciv2.graphics.classic_note
-Graphica classica: picturae archetypi. Sine nota: graphica HD, picturae novae mappae, plena albi resolutione.
-@@openciv2.graphics.need_original
-Graphica classica fasciculis archetypis Civilization II egent: sine eis graphica HD semper adhibentur.
-@@openciv2.graphics.classic
-Graphica classica
 @@openciv2.graphics.sharp
 Textus et interfacies nitidi
 @@openciv2.scale.title
@@ -94,20 +84,8 @@ Sua sponte
 3: triplo maior
 @@openciv2.scale.four
 4: quadruplo maior
-@@openciv2.locate.title
-Graphica Classica
-@@openciv2.locate.intro
-Graphica classica fasciculis archetypis Civilization II egent, quos capsa ludi non habet. OpenCiv2 eos ex tuo exemplari Civilization II Multiplayer Gold Edition exscribere potest: ex capsa in qua institutum est, ex CD eius, ex .zip eius capsae, aut ex imagine disci eius CD (.cue et .bin). Fasciculi iam in capsa ludi servantur.
-@@openciv2.locate.find
-Fasciculos archetypos quaere...
-@@openciv2.locate.keep
-Graphica HD retine
-@@openciv2.locate.kept
-Sine fasciculis archetypis graphica classica absunt: ludus cum graphicis HD pergit.
 @@openciv2.locate.no_pictures
 Hi fasciculi picturas archetypi non habent (TERRAIN1.GIF, Tiles.dll et ceteras): elige aliud exemplar ludi.
-@@openciv2.locate.cannot
-Haec ludi versio eos exscribere non potest: fasciculos ludi archetypi in capsam ludi exscribe, deinde graphica classica iterum nota.
 @@openciv2.rules.title
 Regulae Mutatae
 @@openciv2.rules.intro

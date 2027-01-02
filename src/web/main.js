@@ -792,7 +792,7 @@ function preload(store) {
         const keys = await store.keys();
         const iniName = keys.find((k) => /^civ\.ini$/i.test(k));
         const ini = iniOf(iniName ? [[iniName, await store.get(iniName)]] : []).text;
-        const hd = hdWanted(ini, new URLSearchParams(location.search).get('hd'), hasOriginalPictures(keys)) >= 0;
+        const hd = hdWanted(ini, urlHd(), hasOriginalPictures(keys)) >= 0;
         const files = siteFiles(keys, hd);
         await Promise.all([site.wasm, site.fonts, keptFiles(store), files.art, files.texts, files.sounds, files.fonts,
                            gameLanguage(ini)]);
@@ -970,7 +970,7 @@ async function startGame(store) {
     const ini = iniOf(iniName ? [[iniName, await store.get(iniName)]] : []).text;
     // (always where the game's files lack the original's pictures: the game
     // makes them from the art, docs/NO-INSTALL.md)
-    const hd = hdWanted(ini, query.get('hd'), hasOriginalPictures(keys)) >= 0;
+    const hd = hdWanted(ini, urlHd(), hasOriginalPictures(keys)) >= 0;
     const files = siteFiles(keys, hd);
     // (the HD art of former versions, downloaded and kept in this browser:
     // the art is the site's now, its room freed)
@@ -1038,10 +1038,10 @@ async function startGame(store) {
     } catch (e) {
         console.warn('no font files', e);
     }
-    // HD graphics (?hd=N as --hd=N, else CIV.INI's choice): the art the
+    // HD graphics (?graphics=, ?hd=N as --hd=N, else CIV.INI's choice): the art the
     // game draws, where hd.c looks for it (CIV2_DATA/hd)
-    if (query.has('hd'))
-        args.push('--hd=' + (query.get('hd') || '1'));
+    if (urlHd() !== null)
+        args.push('--hd=' + (urlHd() || '1'));
     // (sharp text and interface: ?sharp=0 off, as --sharp=0; else CIV.INI's)
     if (query.has('sharp'))
         args.push('--sharp=' + (query.get('sharp') || '1'));
@@ -1174,7 +1174,8 @@ async function startGame(store) {
                               onRelayUnreachable: relayUnreachable,
                               audio: audioCtx,
                               // (the game's Settings' restart: the page loaded again, into the
-                              // game, without what would override them, not stopping at the
+                              // game, without what would override them (?graphics= and ?hd=
+                              // stay: the Settings have no graphics), not stopping at the
                               // start screen; ?lang= the game's language now, where the game
                               // changed it)
                               restart: async () => {
@@ -1183,7 +1184,7 @@ async function startGame(store) {
                                       sessionStorage.setItem('civ2.restart', '1');
                                   } catch (e) { /* the start screen again */ }
                                   const u = new URL(location.href);
-                                  for (const k of ['setup', 'hd', 'sharp'])
+                                  for (const k of ['setup', 'sharp'])
                                       u.searchParams.delete(k);
                                   const now = iniLanguage(fs.get(iniPath));
                                   if (!urlLang || now !== urlLang.code)
@@ -1214,20 +1215,36 @@ async function gameLanguage(ini) {
     return {files, codepage: own ? parseLang(own[1]).codepage : 'windows-1252'};
 }
 
+// ?graphics=hd or ?graphics=classic: those graphics, without the start
+// screen (the desktop's --graphics=); null: neither
+function urlGraphics() {
+    const g = (new URLSearchParams(location.search).get('graphics') || '').toLowerCase();
+    return g === 'hd' || g === 'classic' ? g : null;
+}
+
+// HD graphics as the page's address has them: ?hd=N, else ?graphics='s 1 or
+// 0; null: not said
+function urlHd() {
+    const hd = new URLSearchParams(location.search).get('hd'), g = urlGraphics();
+    return hd !== null || !g ? hd : g === 'hd' ? '1' : '0';
+}
+
 // Whether the game would start with HD graphics as things are
 async function startsHd(store) {
     const keys = await store.keys(), name = keys.find((k) => /^civ\.ini$/i.test(k));
     const ini = iniOf(name ? [[name, await store.get(name)]] : []).text;
-    return hdWanted(ini, new URLSearchParams(location.search).get('hd'), hasOriginalPictures(keys)) >= 0;
+    return hdWanted(ini, urlHd(), hasOriginalPictures(keys)) >= 0;
 }
 
 // HD graphics or Classic ones chosen, from this start on: CIV.INI's
-// Graphics= where that changes anything; over the page's ?hd=
+// Graphics= where that changes anything; over the page's
+// ?graphics= and ?hd=
 async function chooseGraphics(store, hd) {
     if (await startsHd(store) === hd)
         return;
     const url = new URL(location.href);
     url.searchParams.delete('hd');
+    url.searchParams.delete('graphics');
     history.replaceState(history.state, '', url);
     const name = (await store.keys()).find((k) => /^civ\.ini$/i.test(k));
     const bytes = name ? (await store.get(name)).data : new Uint8Array(0);
@@ -1419,6 +1436,12 @@ async function main() {
         sessionStorage.removeItem('civ2.restart');
     } catch (e) { /* the start screen */ }
     if (restart)
+        return play(store);
+    // ?graphics=: into the game too (its sound as there, from the first click
+    // or key); classic without the original's files: they are asked for, and
+    // Back is the start screen
+    const asked = new URLSearchParams(location.search).has('setup') ? null : urlGraphics();
+    if (asked === 'hd' || asked && hasOriginalPictures(await store.keys()) || asked && await addOriginal(store))
         return play(store);
     // (else the start screen; then, at a first visit, the game from
     // OpenCiv2's own files with HD graphics, or the original's files added

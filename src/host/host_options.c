@@ -37,16 +37,16 @@ void host_save_args(int argc, char **argv)
     saved_argc = argc;
 }
 
-/* The arguments that choose what the options dialog chooses (--hd,
-   --sharp: they would win over it again) or the set-up (--setup): left
+/* The arguments that choose what the options dialog chooses
+   (--sharp: it would win over it again) or the set-up (--setup): left
    out of the restart's. */
 static int restart_drops(const char *a)
 {
-    static const char *const flags[] = {"--hd", "--sharp", "--setup"};
+    static const char *const flags[] = {"--sharp", "--setup"};
     unsigned i;
     for (i = 0; i < sizeof flags / sizeof flags[0]; i++) {
         size_t n = strlen(flags[i]);
-        if (!SDL_strncasecmp(a, flags[i], n) && (!a[n] || (a[n] == '=' && i < 2)))
+        if (!SDL_strncasecmp(a, flags[i], n) && (!a[n] || (a[n] == '=' && !i)))
             return 1;
     }
     return 0;
@@ -124,7 +124,8 @@ int host_restart(int now)
     n = restart_args(args, 64, block, sizeof block);
     if (!n)
         return 0;
-    /* what the set-up took from the command line (--hd, --sharp) */
+    /* what the set-up took from the command line (--hd and --graphics, which
+       it takes again; --sharp) */
 #ifdef _WIN32
     _putenv("CIV2_RESTARTED=1");        /* (the start screen not again) */
     _putenv("CIV2_HD_ARG=");

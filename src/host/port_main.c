@@ -266,9 +266,8 @@ int main(int argc, char **argv)
     char cwd[4096], game[4096], *args[2];
     host_save_args(argc, argv);     /* (for host_restart) */
     /* HD or Classic graphics: asked before the game (start_screen.c); on
-       Android chosen in its Settings */
+       Android HD graphics only (docs/ANDROID.md) */
 #ifdef __ANDROID__
-    putenv("CIV2_GRAPHICS_SETTING=1");
     if (!android_prepare())
         return 1;
 #elif defined(_WIN32)

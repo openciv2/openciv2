@@ -23,7 +23,8 @@ Download the program for your system:
 
 Each start asks for *HD Graphics*, which needs no other files, or *Classic Graphics*, the
 original's pictures: the first time that finds your copy of Civilization II (or asks where it is)
-and sets it up, music included when it comes from the CD or a disc image. `--setup [FOLDER, GAME.zip or IMAGE.cue]`
+and sets it up, music included when it comes from the CD or a disc image. `--graphics=hd` or
+`--graphics=classic` starts with those graphics at once, without that screen. `--setup [FOLDER, GAME.zip or IMAGE.cue]`
 sets it up again. From a disc image, each music track ends at the silence before the next one where
 the cue sheet's track marks are a second or two off (`--no-fix-cue-gaps` with `--setup` cuts
 them exactly where the cue sheet says).
@@ -52,7 +53,7 @@ By default the map is drawn with new high-resolution art
 (Peter Johnson's art pack in [openciv2-assets](https://github.com/openciv2/openciv2-assets), which comes with OpenCiv2's
 releases; [HD-GRAPHICS.md](docs/HD-GRAPHICS.md), a prototype). For the original's pictures,
 choose *Classic Graphics* on the start screen, which asks for your copy of Civilization II the
-first time ([EXTRAS.md](docs/EXTRAS.md#the-start-screen)), or start it with `--hd=0`.
+first time ([EXTRAS.md](docs/EXTRAS.md#the-start-screen)), or start it with `--graphics=classic`.
 
 ### Multiplayer
 
@@ -135,6 +136,7 @@ make serve        # builds build/web (first time: downloads Binaryen into tools/
 A visit opens on a start screen: *HD Graphics* starts the game at once with HD graphics and
 OpenCiv2's own texts, rules, music and sounds, no copy of Civilization II needed; *Classic
 Graphics* asks for your copy the first time; the saved games' export and import are there too.
+`?graphics=hd` or `?graphics=classic` after the page's address skips that screen.
 More details in [BROWSER.md](docs/BROWSER.md).
 
 ## Status

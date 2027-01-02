@@ -157,8 +157,6 @@ what can be chosen, each opening a dialog of its own (OK writes the choices, Can
   `Fix.B<n>=1` or `=0` (its number in BUGS.md), which wins over the tick
   ([BUGS.md](BUGS.md#switching-the-fixes)).  The fixes that change the game's state are off in
   network games whatever is chosen.
-- **Graphics**, on Android only: *Classic graphics* (`Graphics=Classic`; unticked `Graphics=HD`).
-  Everywhere else the [start screen](#the-start-screen) asks for them.
 - **Screen scale**: Automatic (`Scale=0`, the default) or 1 to 4 of the screen's pixels each
   way per pixel of the game ([above](#screen-scale)), the step chosen (with Automatic the one it gives) selected to begin with.
 - **Rule changes** and **Limits**: the [rule changes](#rule-changes) and the limits.
@@ -177,9 +175,10 @@ what can be chosen, each opening a dialog of its own (OK writes the choices, Can
 The bug fixes, the interface additions, the rule changes and the limits take effect at once
 (from the game started or loaded next).  Sharp text and interface, the screen scale and the language take effect
 when the game starts again: the dialog offers *Restart now*, which starts the program again with the same
-arguments but `--hd` and `--sharp` (in the browser version: the page is loaded again), or
-*Later*.  `CIV2_CLASSIC=1`, `--hd` / `CIV2_HD` and `--sharp` / `CIV2_SHARP` win over the
-choices made there, for the run they are set in (the dialog says so).
+arguments but `--sharp` (in the browser version: the page is loaded again), or
+*Later*.  `CIV2_CLASSIC=1` and `--sharp` / `CIV2_SHARP` win over the
+choices made there, for the run they are set in (the dialog says so).  The graphics are not among them: the
+[start screen](#the-start-screen) asks for those.
 
 It is in the main menu whatever is chosen (with `CIV2_CLASSIC=1` too: the only thing that shows
 which the original does not), and in the browser version (where full screen is the browser's,
@@ -199,7 +198,8 @@ Every start opens on the same screen, on the desktop (`src/platform/start_screen
 browser (`src/web/main.js`: `showStart`): *HD Graphics* or *Classic Graphics*, each starting the
 game so.  The choice is kept (`CIV.INI`, `[OpenCiv2]` `Graphics=HD` or `Classic`; unset: HD,
 `HD_BY_DEFAULT`) and is the one Enter starts the next time; Tab and the arrow keys move to the
-other; Escape or *Quit* ends the program.  The graphics choose the music too: with HD graphics
+other; Escape or *Quit* ends the program.  Its ground is plain, without the HD art, which the
+player may not want.  The graphics choose the music too: with HD graphics
 OpenCiv2's own first, with Classic graphics the game folder's `Music\TrackNN` first
 ([NO-INSTALL.md](NO-INSTALL.md#music)).
 
@@ -214,10 +214,17 @@ among them).  Cancelled, failed, or a copy without the pictures: the start scree
 browser the page's *Choose your game...* panel asks for them
 ([BROWSER.md](BROWSER.md#your-copy-of-the-game)).
 
-The screen is left out where the start is decided already: `--hd`, `--new`, `--load=` and the
+`--graphics=hd` or `--graphics=classic` on the command line (a shortcut's, say), and
+`?graphics=hd` or `?graphics=classic` in the browser version's address, start with those graphics at
+once, without the screen; the choice kept in `CIV.INI` stays as it is.  With `classic`, where the
+original's pictures are missing, the player's copy is asked for at once; none given: the start
+screen.  In the browser the sound then starts at the first click or key, as the browser demands.
+
+The screen is also left out where the start is decided already: `--hd`, `--new`, `--load=` and the
 like, a bot, `CIV2_HD`, `CIV2_CLASSIC=1`, a replay (`CIV2_TEST_START_SCREEN=1` shows it in one,
 writing nothing: `harness/extras/x-start-screen.txt`) and Settings' *Restart now*.  Android starts
-without it and has *Classic graphics* in its Settings.
+without it: it has HD graphics only, as the app cannot take in the original's files yet
+([ANDROID.md](ANDROID.md#not-yet)).
 
 ### What Classic mode was
 
@@ -319,7 +326,7 @@ HD graphics are OpenCiv2's default.  `Graphics=HD` in the same `[OpenCiv2]` sect
 map (and wherever the same pictures appear) with the replacement art (openciv2-assets, which
 comes with OpenCiv2's builds: `data/native/hd`, made by `make hd-art`), at the screen's full resolution (`GraphicsDensity=`).
 `Graphics=Classic` (or `Standard`, as earlier versions wrote it; *Classic Graphics* on the
-start screen, or `--hd=0`): the original's pictures, an option.  Off with `CIV2_CLASSIC=1`, in
+start screen, or `--graphics=classic`): the original's pictures, an option.  Off with `CIV2_CLASSIC=1`, in
 replays (unless `CIV2_TEST_HD`) and unit tests, and where a build lacks the art (`HD_ART=`:
 the original's pictures, as with Classic graphics); it changes only what is shown.  Always on
 where the game folder lacks the original's pictures, whatever is chosen (the bug fixes stay as

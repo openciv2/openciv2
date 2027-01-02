@@ -196,7 +196,6 @@ EXTRAS_C int plat_restart(int now);
    graphics are forced on (the game folder lacks the original's pictures:
    no Classic graphics, no original look; docs/NO-INSTALL.md) */
 EXTRAS_C int plat_graphics_hd(const char *value);
-EXTRAS_C int plat_graphics_forced(void);
 /* the original's files the game folder lacks, from the player's copy (an
    installed game, its CD, a .zip, a disc image: host_add_original, the
    set-up's), for Classic graphics: 1 the folder has the original's pictures

@@ -34,8 +34,8 @@ relay there: network games need `?relay=` pointing at one of your own (Network g
 
 ## The start: no copy of the game needed
 
-A visit opens on the start screen: the game's main window backdrop (`hd/title.webp`, the HD art's
-picture the main menu shows) with a small dialog over it: *HD Graphics* and
+A visit opens on the start screen: a small dialog on a plain ground (none of the HD art, which the
+player may not want): *HD Graphics* and
 *Classic Graphics* (the one chosen last marked: Enter or Space starts it;
 [EXTRAS.md](EXTRAS.md#the-start-screen)),
 *Export saves* and *Import saves* (below: [Saved games](#saved-games)). Browsers let a page make no
@@ -43,7 +43,10 @@ sound until it is clicked or typed at; the start screen's click starts the page'
 (`main.js`: `startAudio`, its context handed to `host.js`), so the opening menu's music is heard
 from the start. *Import saves* goes straight into the game too (its click starts the sound). The
 start screen is all of the page that is not the game: an old link's `?setup` opens it too, and
-the game's Settings' *Restart now* reloads the page straight into the game, without it.
+the game's Settings' *Restart now* reloads the page straight into the game, without it.  So does `?graphics=hd` or `?graphics=classic` in the page's address, with those graphics
+(the choice kept stays as it is); its sound starts at the first click or key in the game.  With
+`classic`, where this browser has none of the original's files, the panel for your copy comes at
+once, its *Back* the start screen.
 
 After the click, the first time (nothing in the
 browser's storage) the game starts from an empty game folder, which OpenCiv2's own files fill in
@@ -65,9 +68,8 @@ its music and wonder movies, showing nothing of it there; the click then starts 
 its first frame some 1.6-2.7 s later here (the game's own start), where before it waited for the
 downloads too (some 20 s for a first visit at 50 Mbit/s). A click before then shows how far: the
 progress bar at a first visit, else the line on the backdrop (*Loading the game files ... 45%*),
-carrying on from what has come. From the click the start screen's backdrop stays, its dialog gone,
-until the game's first picture (its first frames are black), which with HD graphics is the same
-picture: no blank page between them. Nothing is played or written before the click; saves imported
+carrying on from what has come. From the click the start screen's ground stays, its dialog gone,
+until the game's first picture (its first frames are black). Nothing is played or written before the click; saves imported
 meanwhile are read again at the start (`src/web/test/start.mjs` checks that nothing of it is shown
 before the click, the bar or line after an early one, every frame of the page from the click to the
 game's picture, and a later visit's first frame within 6 s of the key, the art fetched before it).
@@ -226,7 +228,7 @@ How to play is chosen in the game, as natively: *Settings*, the main menu's last
 with the colour correction and the messages shown on the map.  They are kept in the game's
 `CIV.INI` (`[OpenCiv2]`, the same keys as natively) in the browser's storage.  Those that take
 effect when the game starts again (sharp text, the language) offer *Restart now*: the page is loaded again,
-straight into the game, not stopping at the start screen (without `?hd` or `?sharp`, which would
+straight into the game, not stopping at the start screen (without `?sharp`, which would
 win over them; `?lang=` as the game's language now).  Full screen is
 not there: the browser has its own (F11).
 

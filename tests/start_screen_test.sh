@@ -7,7 +7,10 @@
 #     it into GameData and starts with it, Graphics=Classic kept;
 #  3. the next start: Classic Graphics chosen already, Enter: no question;
 #  4. a fresh account, Classic Graphics with nothing to find and nothing given:
-#     the start screen again; Escape ends the program, status 0.
+#     the start screen again; Escape ends the program, status 0;
+#  5. --graphics=hd, and --graphics=classic with the original's files there: no
+#     start screen, CIV.INI's choice left; --graphics=classic without them and
+#     none given: asked for at once, then the start screen.
 # Runs inside the civ2-dev container:  tools/dk bash tests/start_screen_test.sh
 # (make test-start-screen; screenshots and logs in run/start-screen)
 cd "$(dirname "$0")/.." || exit 1
@@ -19,10 +22,10 @@ pid=
 trap 'kill $pid $xvfb 2>/dev/null' EXIT
 sleep 1
 fail() { echo "FAIL $*"; import -window root "$out/failed.png"; tail -5 "$log" "$out"/*.txt 2>/dev/null; exit 1; }
-begin() {       # NAME HOME
+begin() {       # NAME HOME [ARGUMENT]
     log=$out/$1.log; rm -f "$log"
     HOME=$2 XDG_DATA_HOME=$2/.local/share XDG_CONFIG_HOME=$2/.config CIV2_HOOK_LOG=$log \
-        "$root/build/OpenCiv2" > "$out/$1.txt" 2>&1 & pid=$!
+        "$root/build/OpenCiv2" ${3:+"$3"} > "$out/$1.txt" 2>&1 & pid=$!
 }
 seen() {        # TEXT SECONDS: in the game's log
     for _ in $(seq $(($2 * 5))); do grep -aq "$1" "$log" 2>/dev/null && return; sleep 0.2; done
@@ -62,4 +65,18 @@ wait $pid; st=$?
 [ $st = 0 ] || fail "ended with status $st"
 grep -aq 'start screen: quit' "$log" || fail "not ended by the start screen"
 echo "PASS Classic graphics cancelled, then quit"
+
+begin 5-classic "$home2" --graphics=classic; seen "the original's files asked for" 60; sleep 4; shot 5-asked
+for _ in 1 2 3; do      # (the questions, until the start screen)
+    grep -aq 'start screen: shown' "$log" || { press Escape; sleep 2; }
+done
+shown; shot 5-start; kill -0 $pid 2>/dev/null || fail "ended instead of the start screen"; end
+begin 5-hd "$home" --graphics=hd; seen 'HD graphics: .*pictures' 60; sleep 12; shot 5-hd; end
+grep -aq 'start screen' "$log" && fail "the start screen shown with --graphics=hd"
+grep -aq '^Graphics=Classic' "$data"/[Cc][Ii][Vv].[Ii][Nn][Ii] || fail "--graphics=hd changed CIV.INI"
+sed -i 's/^Graphics=.*/Graphics=HD/' "$data"/[Cc][Ii][Vv].[Ii][Nn][Ii]
+begin 5-classic-kept "$home" --graphics=classic; sleep 20; shot 5-classic-kept; end
+grep -aq 'start screen\|HD graphics: ' "$log" && fail "the start screen or the HD art with --graphics=classic"
+grep -aq '^Graphics=HD' "$data"/[Cc][Ii][Vv].[Ii][Nn][Ii] || fail "--graphics=classic changed CIV.INI"
+echo "PASS --graphics=hd and --graphics=classic"
 rm -rf "$home" "$home2"

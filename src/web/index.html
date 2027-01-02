@@ -23,11 +23,11 @@
                unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF00-FFEF; }
   html, body { margin: 0; min-height: 100%; background: var(--desk); color: var(--ink);
                font: 18px/1.45 var(--serif); }
-  /* the start screen: the main window's backdrop (the HD art's; the desk's colour without it), a
+  /* the start screen: the desk's plain colour (none of the HD art: the player may not want it), a
      dialog over it; at a start the backdrop alone, over the game until its first picture (main.js:
      front('backdrop')), the clicks and taps going through to it */
   #front { position: fixed; z-index: 1; inset: 0; overflow: auto; display: flex; align-items: center; justify-content: center;
-           padding: 1rem; box-sizing: border-box; background: #3b3224 url("hd/title.webp") center / cover no-repeat; }
+           padding: 1rem; box-sizing: border-box; background: #3b3224; }
   #front.backdrop { pointer-events: none; }
   #front > .panel { width: 100%; max-width: 30rem; margin: auto; }
   #front > #add, #front > #install { max-width: 40rem; }
@@ -124,7 +124,7 @@
 </head>
 <body>
 <p id="loading" role="status" data-t="web.loading">Loading ...</p>
-<!-- the start screen, over the game's own backdrop (hd/title.webp, the HD art's tiles.dll 90): its
+<!-- the start screen, over a plain ground: its
      two buttons, HD Graphics and Classic Graphics, start the sound (the browser lets a page play only
      after a click or a key) and then the game so; the saved games exported and imported.  Its panel
      #add: the original's files chosen, for Classic Graphics where the browser has none.  The backdrop alone from the page's

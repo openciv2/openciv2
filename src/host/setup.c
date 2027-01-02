@@ -573,7 +573,7 @@ int setup_choose_game(int argc, char **argv, char *game, size_t size)
     int again, ok, cancelled, music_only, cd_music = 0;
     int i, n;
 
-    /* (--fix-cue-gaps, --no-fix-cue-gaps, --hd, --hd=N, --sharp, --sharp=N, any
+    /* (--fix-cue-gaps, --no-fix-cue-gaps, --graphics=hd, --graphics=classic, --hd, --hd=N, --sharp, --sharp=N, any
        case: noted and left out of the arguments read here) */
     for (i = n = argc > 0; i < argc; i++)
         if (same_flag(argv[i], "--no-fix-cue-gaps"))
@@ -589,6 +589,17 @@ int setup_choose_game(int argc, char **argv, char *game, size_t size)
             _putenv(kv);
 #else
             putenv(strdup(kv));
+#endif
+        } else if (same_flag(argv[i], "--graphics=hd") || same_flag(argv[i], "--graphics=classic")) {
+            /* HD or Classic graphics, no start screen (start_screen.c): as
+               CIV2_GRAPHICS_ARG, and --hd's or --hd=0's CIV2_HD_ARG */
+            int classic = same_flag(argv[i], "--graphics=classic");
+#ifdef _WIN32
+            _putenv(classic ? "CIV2_GRAPHICS_ARG=classic" : "CIV2_GRAPHICS_ARG=hd");
+            _putenv(classic ? "CIV2_HD_ARG=0" : "CIV2_HD_ARG=1");
+#else
+            setenv("CIV2_GRAPHICS_ARG", classic ? "classic" : "hd", 1);
+            setenv("CIV2_HD_ARG", classic ? "0" : "1", 1);
 #endif
         } else if (same_flag(argv[i], "--sharp") || !strncmp(argv[i], "--sharp=", 8) || !strncmp(argv[i], "--SHARP=", 8)) {
             /* sharp text and interface (docs/EXTRAS.md), for the game:

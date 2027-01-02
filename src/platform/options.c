@@ -11,7 +11,7 @@
 /* ---- the graphics: the one place that decides (docs/EXTRAS.md "HD graphics") ----
 
    HD graphics where CIV.INI's [OpenCiv2] Graphics= says nothing: on
-   (Settings' "Classic graphics" unticked).  Making the original's look the
+   (the start screen's first choice).  Making the original's look the
    default again is this line (and its mirror in the browser's page,
    src/web/options.js: HD_BY_DEFAULT).  Graphics=Classic (or Standard, as
    earlier versions wrote it) keeps the original's look where the game
@@ -30,13 +30,8 @@ int plat_graphics_hd(const char *value)
     return value && *value ? !strcasecmp(value, "HD") : HD_BY_DEFAULT;
 }
 
-int plat_graphics_forced(void)
-{
-    return plat_hd_forced;
-}
-
 /* The original's files from the player's copy (Classic graphics chosen
-   without them: the start screen, Android's Settings): the host's set-up (host_add_original),
+   without them: the start screen): the host's set-up (host_add_original),
    then the game folder looked at again. */
 int plat_add_original(void)
 {
